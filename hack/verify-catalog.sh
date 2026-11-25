@@ -201,7 +201,7 @@ ITEM_ORDER=()
 
 cleanup() {
   rm -rf "$WORKDIR" 2>/dev/null || true
-  [ "${KEEP:-}" = "1" ] && { log "KEEP=1 set — leaving test Workflows and secrets in place"; return; }
+  [ "${KEEP:-}" = "1" ] && { log "KEEP=1 set: leaving test Workflows and secrets in place"; return; }
   log ""
   log "Cleaning up test Workflows and placeholder secrets..."
   kc delete workflow -l "$LABEL_KEY=true" --ignore-not-found >/dev/null 2>&1 || true
@@ -217,7 +217,7 @@ for t in kubectl awk; do command -v "$t" >/dev/null || die "$t not found on PATH
 [ -d "$CATALOG_DIR" ] || die "catalog dir not found: $CATALOG_DIR"
 # timeout rather than --request-timeout, which makes kubectl 1.37 ignore the in-cluster config and ask localhost.
 timeout 15 kubectl version >/dev/null 2>&1 || die "cannot reach cluster (KUBECONFIG=${KUBECONFIG:-unset}?)"
-kc get ns "$NS" >/dev/null 2>&1 || die "namespace '$NS' not found — is Argo installed?"
+kc get ns "$NS" >/dev/null 2>&1 || die "namespace '$NS' not found: is Argo installed?"
 kubectl -n "$CONTROLLER_NS" get deploy workflow-controller >/dev/null 2>&1 || die "workflow-controller not found in ns '$CONTROLLER_NS'"
 
 # Which items?
@@ -251,18 +251,18 @@ for id in "${ITEMS[@]}"; do
       REASON[$id]="unknown tier '${TIER[$id]}' in test/inputs.yaml (expected smoke or full)";;
   esac
 done
-log "$FULL_TIER item(s) at tier: full — their expected.yaml phase is asserted."
+log "$FULL_TIER item(s) at tier: full: their expected.yaml phase is asserted."
 
 # --- 1. apply every template -------------------------------------------------
 APPLY_FAILURES=0
 if [ "${SKIP_APPLY:-}" = "1" ]; then
-  log "SKIP_APPLY=1 — assuming WorkflowTemplates already applied."
+  log "SKIP_APPLY=1: assuming WorkflowTemplates already applied."
 else
   log ""
   log "Applying WorkflowTemplates..."
   for id in "${ITEMS[@]}"; do
     tpl="$CATALOG_DIR/$id/template.yaml"
-    [ -f "$tpl" ] || { log "  $(red BROKEN) $id — no template.yaml"; RESULT[$id]=BROKEN; REASON[$id]="missing template.yaml"; APPLY_FAILURES=$((APPLY_FAILURES+1)); continue; }
+    [ -f "$tpl" ] || { log "  $(red BROKEN) $id: no template.yaml"; RESULT[$id]=BROKEN; REASON[$id]="missing template.yaml"; APPLY_FAILURES=$((APPLY_FAILURES+1)); continue; }
     if err=$(kc apply -f "$tpl" 2>&1); then
       :
     else
@@ -340,7 +340,7 @@ for sname in "${!SECRET_KEYS[@]}"; do
   args=()
   for k in "${uniq[@]}"; do args+=(--from-literal="$k=placeholder"); done
   if kc get secret "$sname" >/dev/null 2>&1; then
-    log "  secret $sname already exists — leaving as-is"
+    log "  secret $sname already exists: leaving as-is"
   else
     if kc create secret generic "$sname" "${args[@]}" >/dev/null 2>&1; then
       kc label secret "$sname" "$LABEL_KEY=true" --overwrite >/dev/null 2>&1 || true
@@ -527,7 +527,7 @@ run_item() {
     if ! submit_item "$id"; then break; fi   # BROKEN set by submit_item
     poll_item "$id"
     if [ "${RESULT[$id]:-}" = "IMAGEPULL" ] && [ "$attempt" -eq 1 ]; then
-      log "  $(ylw retry) $id — transient image pull, retrying once"
+      log "  $(ylw retry) $id: transient image pull, retrying once"
       kc delete workflow "${WFNAME[$id]}" --ignore-not-found >/dev/null 2>&1 || true
       unset 'RESULT[$id]'
       continue
@@ -563,9 +563,9 @@ flush_wave() {
     r=${RESULT[$id]:-UNKNOWN}
     case "$r" in
       RUN-OK|SUSPEND-OK)  log "  $(grn "$r")  $id";;
-      EXPECTED-FAIL|SLOW|INFRA) log "  $(ylw "$r")  $id — ${REASON[$id]:-}";;
-      BROKEN|ASSERT-FAIL) log "  $(red "$r")  $id — ${REASON[$id]:-}";;
-      *)                  log "  $r  $id — ${REASON[$id]:-}";;
+      EXPECTED-FAIL|SLOW|INFRA) log "  $(ylw "$r")  $id: ${REASON[$id]:-}";;
+      BROKEN|ASSERT-FAIL) log "  $(red "$r")  $id: ${REASON[$id]:-}";;
+      *)                  log "  $r  $id: ${REASON[$id]:-}";;
     esac
   done
   wave=()

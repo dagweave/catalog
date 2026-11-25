@@ -456,34 +456,34 @@ for ref in "${IMAGES[@]}"; do
   # here-string, not a pipe: grep -q exits early and pipefail would misread the SIGPIPE
   if ! grep -q '^TARGET ' <<<"$out"; then
     COUNT[NOT-SCANNED]=$(( ${COUNT[NOT-SCANNED]:-0} + 1 ))
-    log "  $(ylw NOT-SCANNED)     $(short "$ref") — trivy identified no packages"
+    log "  $(ylw NOT-SCANNED)     $(short "$ref"): trivy identified no packages"
   elif [ "$os_ok" != 1 ]; then
     COUNT[$os_label]=$(( ${COUNT[$os_label]:-0} + 1 ))
-    log "  $(red "$os_label")$(printf '%*s' "$((16 - ${#os_label}))" '')$(short "$ref") — $os_note, ${vend_note:-no vendored findings} ($tally)"
+    log "  $(red "$os_label")$(printf '%*s' "$((16 - ${#os_label}))" '')$(short "$ref"): $os_note, ${vend_note:-no vendored findings} ($tally)"
     FAILED+=("$ref")
     d="$(detail_for os "$out")"
     [ "$vend_ok" = 1 ] || d+=$'\n'"$(detail_for vendored "$out")"
     DETAIL+=("$ref"$'\n'"$d")
   elif [ "$vend_ok" != 1 ]; then
     COUNT[$vend_label]=$(( ${COUNT[$vend_label]:-0} + 1 ))
-    log "  $(red "$vend_label")$(printf '%*s' "$((16 - ${#vend_label}))" '')$(short "$ref") — $vend_note ($tally)"
+    log "  $(red "$vend_label")$(printf '%*s' "$((16 - ${#vend_label}))" '')$(short "$ref"): $vend_note ($tally)"
     FAILED+=("$ref")
     DETAIL+=("$ref"$'\n'"$(detail_for vendored "$out")")
   elif [ "$os_carried" = 1 ] || [ "$vend_carried" = 1 ]; then
     COUNT[CARRIED]=$(( ${COUNT[CARRIED]:-0} + 1 ))
-    log "  $(ylw CARRIED)         $(short "$ref") — ${os_note:+$os_note${vend_note:+, }}${vend_note}"
+    log "  $(ylw CARRIED)         $(short "$ref"): ${os_note:+$os_note${vend_note:+, }}${vend_note}"
   elif [ "$os_g" -gt 0 ]; then
     COUNT[OS-BASELINED]=$(( ${COUNT[OS-BASELINED]:-0} + 1 ))
-    log "  $(ylw OS-BASELINED)    $(short "$ref") — $os_note${vend_note:+, $vend_note}"
+    log "  $(ylw OS-BASELINED)    $(short "$ref"): $os_note${vend_note:+, $vend_note}"
   elif [ "$vend_g" -gt 0 ]; then
     COUNT[EXCEPTED]=$(( ${COUNT[EXCEPTED]:-0} + 1 ))
-    log "  $(ylw EXCEPTED)        $(short "$ref") — $vend_note"
+    log "  $(ylw EXCEPTED)        $(short "$ref"): $vend_note"
   elif [ "$unf" -gt 0 ]; then
     COUNT[UNFIXED-ONLY]=$(( ${COUNT[UNFIXED-ONLY]:-0} + 1 ))
-    log "  $(ylw UNFIXED-ONLY)    $(short "$ref") — $unf at/above gate, none fixed upstream ($tally)"
+    log "  $(ylw UNFIXED-ONLY)    $(short "$ref"): $unf at/above gate, none fixed upstream ($tally)"
   else
     COUNT[CLEAN]=$(( ${COUNT[CLEAN]:-0} + 1 ))
-    log "  $(grn CLEAN)           $(short "$ref") — $tally"
+    log "  $(grn CLEAN)           $(short "$ref"): $tally"
   fi
 done
 
