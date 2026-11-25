@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: microsoft-teams-post
+  labels:
+    dagweave.io/catalog-item: microsoft-teams-post
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Notifications"
+spec:
+  entrypoint: post
+  templates:
+    - name: post
+      inputs:
+        parameters:
+          # The message text to post to the Teams channel.
+          - name: message
+          # Name/key of the Kubernetes Secret in the run namespace holding the Teams
+          # incoming-webhook URL.
+          - name: webhook-secret-name
+            default: teams-webhook
+          - name: webhook-secret-key
+            default: url
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # python:3.15-alpine builds the JSON body a Teams incoming webhook expects with
+        # json.dumps, which escapes quotes, newlines and control characters in the
+        # message, and sends it with urllib, so no other image is needed.
+        image: python@sha256:20a82dbc2783112ddb91d1534603f802d222a3e63e593cd002eb2ac534e70211
+        command: [python3, -c]
+        # Values arrive as env vars (below), never interpolated into the program
+        # source, so a message with any content is safe.
+        args:
+          - |
+            import json, os, urllib.request
+            payload = json.dumps({"text": os.environ["MESSAGE"]}).encode("utf-8")
+            req = urllib.request.Request(
+                os.environ["WEBHOOK_URL"],
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req) as resp:
+                print("Teams webhook responded:", resp.status)
+        env:
+          - name: MESSAGE
+            value: "{{inputs.parameters.message}}"
+          - name: WEBHOOK_URL
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.webhook-secret-name}}"
+                key: "{{inputs.parameters.webhook-secret-key}}"

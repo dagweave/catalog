@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs kubectl-delete with these params.
+# Stays smoke: the workflow pod's default ServiceAccount holds no delete verb on anything in the
+# Argo quick-start install, so this is RBAC-denied before --ignore-not-found can apply.
+tier: smoke
+parameters:
+  kind: "configmap"
+  name: "catalog-verify-absent"
+  namespace: "default"

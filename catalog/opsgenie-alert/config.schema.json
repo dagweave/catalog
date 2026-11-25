@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/opsgenie-alert/config.schema.json",
+  "title": "Raise an Opsgenie alert",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message"],
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message",
+      "description": "Alert title, up to 130 characters.",
+      "examples": ["checkout-api error rate above 5%"],
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Longer explanation shown on the alert. Leave blank for none.",
+      "default": ""
+    },
+    "priority": {
+      "type": "string",
+      "title": "Priority",
+      "description": "Priority of the alert, P1 being the most urgent.",
+      "enum": ["P1", "P2", "P3", "P4", "P5"],
+      "default": "P3"
+    },
+    "alias": {
+      "type": "string",
+      "title": "Alias",
+      "description": "Alias that groups repeats of the same alert into one. Leave blank to make every alert separate.",
+      "default": ""
+    },
+    "tags": {
+      "type": "string",
+      "title": "Tags",
+      "description": "Comma-separated tags.",
+      "examples": ["checkout,prod"],
+      "default": ""
+    },
+    "api-url": {
+      "type": "string",
+      "title": "Api url",
+      "description": "Base URL of the Opsgenie API. Use https://api.eu.opsgenie.com for EU accounts.",
+      "default": "https://api.opsgenie.com"
+    },
+    "api-key-secret-name": {
+      "type": "string",
+      "title": "Api key secret name",
+      "description": "Name of the Kubernetes Secret that holds the Opsgenie API key.",
+      "default": "opsgenie-api-key"
+    },
+    "api-key-secret-key": {
+      "type": "string",
+      "title": "Api key secret key",
+      "description": "Key in that Secret that holds the API key.",
+      "default": "api-key"
+    }
+  }
+}

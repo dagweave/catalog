@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/publish-artifact/config.schema.json",
+  "title": "Publish a build artifact",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["file-path", "registry-url"],
+  "properties": {
+    "file-path": {
+      "type": "string",
+      "title": "File path",
+      "description": "Path to the file to upload (in the run's filesystem / mounted volume).",
+      "examples": ["/workspace/dist/app-1.2.3.tgz"]
+    },
+    "registry-url": {
+      "type": "string",
+      "title": "Registry URL",
+      "description": "Destination URL to PUT the artifact to.",
+      "examples": ["https://artifacts.internal/repo/app-1.2.3.tgz"]
+    },
+    "credentials-secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Name of the Kubernetes Secret holding the registry credentials, formatted as \"user:password\".",
+      "default": "artifact-registry-credentials"
+    },
+    "credentials-secret-key": {
+      "type": "string",
+      "title": "Credentials secret key",
+      "description": "Key within the Secret that holds the credentials.",
+      "default": "credentials"
+    }
+  }
+}

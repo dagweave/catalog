@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kustomize-build/config.schema.json",
+  "title": "Render a Kustomize overlay",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["path"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "title": "Path",
+      "description": "Directory that holds the kustomization.yaml.",
+      "examples": ["/work/deploy/overlays/prod"],
+      "minLength": 1
+    },
+    "output-path": {
+      "type": "string",
+      "title": "Output path",
+      "description": "File to write the rendered YAML to.",
+      "default": "/work/rendered.yaml"
+    },
+    "enable-helm": {
+      "type": "string",
+      "title": "Enable helm",
+      "description": "Set to \"true\" to let the build inflate Helm charts the kustomization lists.",
+      "enum": ["true", "false"],
+      "default": "false"
+    }
+  }
+}

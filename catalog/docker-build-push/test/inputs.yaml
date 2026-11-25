@@ -1,0 +1,11 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs docker-build-push with these params.
+# The context is a `FROM scratch` Dockerfile, so the build pulls no base image and needs
+# only the git fetch. push: "false" because CI has no registry to push to, which leaves the
+# auth path unasserted; the build itself is real and a broken builder fails here.
+tier: full
+parameters:
+  context: "https://github.com/docker-library/hello-world.git#master:amd64"
+  dockerfile: "Dockerfile"
+  destination: "registry.example.invalid/dagweave/verify:harness"
+  push: "false"

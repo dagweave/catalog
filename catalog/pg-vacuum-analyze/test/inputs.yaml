@@ -1,0 +1,12 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs pg-vacuum-analyze with these.
+# Stays smoke: needs a reachable PostgreSQL server. The placeholder host refuses the
+# connection, which is an external failure.
+tier: smoke
+parameters:
+  host: "postgres.catalog-verify.invalid"
+  port: "5432"
+  database: "postgres"
+  user: "postgres"
+  tables: ""
+  full: "false"

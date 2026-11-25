@@ -1,0 +1,13 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs argocd-sync with these.
+# Stays smoke: needs a real Argo CD server and token. The placeholder server does not resolve,
+# which is an external failure.
+tier: smoke
+parameters:
+  app: "catalog-verify"
+  server-url: "https://argocd.catalog-verify.invalid"
+  revision: ""
+  prune: "false"
+  wait-for-health: "true"
+  timeout: "20"
+  insecure: "false"

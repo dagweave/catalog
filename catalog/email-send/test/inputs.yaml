@@ -1,0 +1,12 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs email-send with these params.
+# Stays smoke: needs a real SMTP submission host. example.invalid never resolves (RFC 2606).
+tier: smoke
+parameters:
+  to: "ops@example.invalid"
+  subject: "catalog verify smoke run"
+  body: "Sent by hack/verify-catalog.sh."
+  from: "alerts@example.invalid"
+  smtp-host: "smtp.example.invalid"
+  smtp-port: "587"
+  smtp-username: "alerts@example.invalid"

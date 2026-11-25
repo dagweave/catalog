@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs redis-command with these params.
+# Stays smoke: needs a reachable Redis. 127.0.0.1 refuses the connection inside the pod
+# immediately, which fails deterministically instead of hanging on a DNS lookup.
+tier: smoke
+parameters:
+  host: "127.0.0.1"
+  port: "6379"
+  command: "PING"

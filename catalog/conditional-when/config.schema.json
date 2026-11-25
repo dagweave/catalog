@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/conditional-when/config.schema.json",
+  "title": "Conditional (when) gate",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["condition"],
+  "properties": {
+    "condition": {
+      "type": "string",
+      "title": "Condition",
+      "description": "Truthy gate. The guarded step runs only when this equals \"true\".",
+      "examples": ["true", "false"]
+    },
+    "value": {
+      "type": "string",
+      "title": "Value",
+      "description": "Value echoed by the guarded step when it runs.",
+      "default": ""
+    }
+  }
+}

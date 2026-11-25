@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/git-clone/config.schema.json",
+  "title": "Git Clone (shallow)",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo-url"],
+  "properties": {
+    "repo-url": {
+      "type": "string",
+      "title": "Repository URL",
+      "description": "HTTPS clone URL of the repository.",
+      "minLength": 1
+    },
+    "ref": {
+      "type": "string",
+      "title": "Ref",
+      "description": "Branch or tag to clone (a shallow clone requires a named ref).",
+      "default": "main"
+    },
+    "depth": {
+      "type": "string",
+      "title": "Depth",
+      "description": "Number of commits to fetch.",
+      "default": "1"
+    },
+    "path": {
+      "type": "string",
+      "title": "Destination path",
+      "default": "/work"
+    },
+    "secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Kubernetes Secret with the git username/password. Optional for a public repo.",
+      "default": "git-credentials"
+    },
+    "username-key": {
+      "type": "string",
+      "title": "Username key",
+      "default": "username"
+    },
+    "password-key": {
+      "type": "string",
+      "title": "Password key",
+      "default": "password"
+    }
+  }
+}

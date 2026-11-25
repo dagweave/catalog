@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/cosign-sign/config.schema.json",
+  "title": "Sign a container image",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image"],
+  "properties": {
+    "image": {
+      "type": "string",
+      "title": "Image",
+      "description": "Image to sign, by digest so the signature covers exactly the bytes you built.",
+      "examples": ["registry.example.com/team/app@sha256:0123..."],
+      "minLength": 1
+    },
+    "key-secret-name": {
+      "type": "string",
+      "title": "Key secret name",
+      "description": "Name of the Kubernetes Secret that holds the cosign private key and its password.",
+      "default": "cosign-key"
+    },
+    "private-key-key": {
+      "type": "string",
+      "title": "Private key key",
+      "description": "Key in that Secret that holds the private key.",
+      "default": "cosign.key"
+    },
+    "password-key": {
+      "type": "string",
+      "title": "Password key",
+      "description": "Key in that Secret that holds the key's password. Leave the key out of the Secret if the key has no password.",
+      "default": "cosign.password"
+    },
+    "docker-config-secret-name": {
+      "type": "string",
+      "title": "Docker config secret name",
+      "description": "Name of the Kubernetes Secret that holds a Docker config.json for the registry.",
+      "default": "docker-config"
+    },
+    "docker-config-secret-key": {
+      "type": "string",
+      "title": "Docker config secret key",
+      "description": "Key in that Secret that holds the config.json.",
+      "default": ".dockerconfigjson"
+    }
+  }
+}

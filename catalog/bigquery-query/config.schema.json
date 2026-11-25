@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/bigquery-query/config.schema.json",
+  "title": "Run a BigQuery query",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "project"],
+  "properties": {
+    "query": {
+      "type": "string",
+      "title": "SQL query",
+      "description": "The Standard SQL query to run.",
+      "examples": ["SELECT count(*) FROM `proj.dataset.table`;"]
+    },
+    "project": {
+      "type": "string",
+      "title": "Project",
+      "description": "GCP project to bill the query to.",
+      "examples": ["my-gcp-project"]
+    },
+    "credentials-secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Name of the Kubernetes Secret holding a GCP service-account key JSON.",
+      "default": "gcp-service-account"
+    },
+    "credentials-secret-key": {
+      "type": "string",
+      "title": "Credentials secret key",
+      "description": "Key within the Secret that holds the service-account key JSON.",
+      "default": "key.json"
+    }
+  }
+}

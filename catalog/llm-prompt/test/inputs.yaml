@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs llm-prompt with these params.
+# Stays smoke: needs a real API key. base-url is overridden to an unresolvable host so the
+# placeholder bearer token is never sent to api.openai.com.
+tier: smoke
+parameters:
+  base-url: "https://api.example.invalid"
+  model: "gpt-4o-mini"
+  prompt: "catalog verify smoke run"

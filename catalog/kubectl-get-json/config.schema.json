@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-get-json/config.schema.json",
+  "title": "Read Kubernetes resources as JSON",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resource"],
+  "properties": {
+    "resource": {
+      "type": "string",
+      "title": "Resource",
+      "description": "What to read: kind/name for one object, or just a kind for a list.",
+      "examples": ["deployment/checkout-api", "pods"],
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "Namespace the resource lives in.",
+      "examples": ["default"],
+      "default": "default"
+    },
+    "selector": {
+      "type": "string",
+      "title": "Selector",
+      "description": "Label selector that narrows a list. Leave blank to read everything of that kind.",
+      "examples": ["app=checkout-api"],
+      "default": ""
+    }
+  }
+}

@@ -1,0 +1,119 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: argocd-sync
+  labels:
+    dagweave.io/catalog-item: argocd-sync
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Kubernetes"
+spec:
+  entrypoint: sync
+  templates:
+    - name: sync
+      inputs:
+        parameters:
+          - name: app
+          - name: server-url
+          - name: revision
+            default: ""
+          - name: prune
+            default: "false"
+          - name: wait-for-health
+            default: "true"
+          - name: timeout
+            default: "300"
+          - name: insecure
+            default: "false"
+          - name: token-secret-name
+            default: "argocd-auth"
+          - name: token-secret-key
+            default: "token"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/python:latest-dev
+        image: cgr.dev/chainguard/python@sha256:8a5780972067cfba4592b10e786a889807ed876c1100f89410fd0ed4e398992c
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            python - <<'PY'
+            import json, os, ssl, sys, time, urllib.error, urllib.request
+
+            env = os.environ
+            base = env["SERVER_URL"].rstrip("/") + "/api/v1/applications/" + env["APP"]
+            ctx = ssl._create_unverified_context() if env["INSECURE"] == "true" else None
+            deadline = time.time() + int(env["TIMEOUT"])
+
+
+            def call(method, url, body=None):
+                req = urllib.request.Request(
+                    url, method=method, data=None if body is None else json.dumps(body).encode(),
+                    headers={"Content-Type": "application/json", "Authorization": "Bearer " + env["ARGOCD_AUTH_TOKEN"]})
+                try:
+                    with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
+                        return json.load(resp)
+                except urllib.error.HTTPError as err:
+                    sys.exit("argocd answered %s: %s" % (err.code, err.read().decode()))
+
+
+            body = {"prune": env["PRUNE"] == "true"}
+            if env["REVISION"]:
+                body["revision"] = env["REVISION"]
+            call("POST", base + "/sync", body)
+            print("sync requested for", env["APP"])
+
+            while True:
+                app = call("GET", base)
+                op = app.get("status", {}).get("operationState", {})
+                if not app.get("operation") and op.get("phase") in ("Succeeded", "Failed", "Error"):
+                    break
+                if time.time() > deadline:
+                    sys.exit("timed out waiting for the sync to finish")
+                time.sleep(3)
+            print("sync", op["phase"], "-", op.get("message", ""))
+            if op["phase"] != "Succeeded":
+                sys.exit(1)
+
+            if env["WAIT_FOR_HEALTH"] == "true":
+                while True:
+                    health = call("GET", base).get("status", {}).get("health", {}).get("status")
+                    if health == "Healthy":
+                        break
+                    if time.time() > deadline:
+                        sys.exit("timed out waiting for Healthy, last saw " + str(health))
+                    time.sleep(3)
+                print("application is Healthy")
+            PY
+        env:
+          - name: APP
+            value: "{{inputs.parameters.app}}"
+          - name: SERVER_URL
+            value: "{{inputs.parameters.server-url}}"
+          - name: REVISION
+            value: "{{inputs.parameters.revision}}"
+          - name: PRUNE
+            value: "{{inputs.parameters.prune}}"
+          - name: WAIT_FOR_HEALTH
+            value: "{{inputs.parameters.wait-for-health}}"
+          - name: TIMEOUT
+            value: "{{inputs.parameters.timeout}}"
+          - name: INSECURE
+            value: "{{inputs.parameters.insecure}}"
+          - name: ARGOCD_AUTH_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.token-secret-name}}"
+                key: "{{inputs.parameters.token-secret-key}}"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi

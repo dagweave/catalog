@@ -1,0 +1,22 @@
+id: json-transform
+title: Transform JSON with a jq filter
+description: >-
+  Transform a JSON document by applying a jq program, printing the result to
+  stdout.
+category: Data
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.0
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - ghcr.io/jqlang/jq@sha256:b9c68867e5766576263a222e91db3de422d802069c7af70440e667a95344e486  # ghcr.io/jqlang/jq:1.8.2
+
+changelog:
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

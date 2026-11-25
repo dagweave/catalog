@@ -1,0 +1,5 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs run-shell-tests with these params.
+tier: full
+parameters:
+  test-command: "echo harness-ok"

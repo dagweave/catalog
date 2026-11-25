@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/discord-post/config.schema.json",
+  "title": "Post a message to Discord",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content"],
+  "properties": {
+    "content": {
+      "type": "string",
+      "title": "Content",
+      "description": "The message content to post to the Discord channel."
+    },
+    "webhook-secret-name": {
+      "type": "string",
+      "title": "Webhook secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace holding the Discord webhook URL.",
+      "default": "discord-webhook"
+    },
+    "webhook-secret-key": {
+      "type": "string",
+      "title": "Webhook secret key",
+      "description": "Key within the Secret that holds the webhook URL.",
+      "default": "url"
+    }
+  }
+}

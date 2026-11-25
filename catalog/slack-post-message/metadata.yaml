@@ -1,0 +1,27 @@
+id: slack-post-message
+title: Post a message to Slack
+description: >-
+  Post a message to a Slack channel via the chat.postMessage Web API, using a bot
+  token read from a Kubernetes Secret.
+category: Notifications
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.1
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93  # curlimages/curl:8.23.0
+
+changelog:
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Move curlimages/curl from 8.11.1 to 8.21.0. Fixable CRITICAL/HIGH drops
+      from 26 to 1.
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

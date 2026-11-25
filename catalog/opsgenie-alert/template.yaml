@@ -1,0 +1,90 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: opsgenie-alert
+  labels:
+    dagweave.io/catalog-item: opsgenie-alert
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Notifications"
+spec:
+  entrypoint: alert
+  templates:
+    - name: alert
+      inputs:
+        parameters:
+          - name: message
+          - name: description
+            default: ""
+          - name: priority
+            default: "P3"
+          - name: alias
+            default: ""
+          - name: tags
+            default: ""
+          - name: api-url
+            default: "https://api.opsgenie.com"
+          - name: api-key-secret-name
+            default: "opsgenie-api-key"
+          - name: api-key-secret-key
+            default: "api-key"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/python:latest-dev
+        image: cgr.dev/chainguard/python@sha256:8a5780972067cfba4592b10e786a889807ed876c1100f89410fd0ed4e398992c
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            python - <<'PY'
+            import json, os, sys, urllib.error, urllib.request
+
+            env = os.environ
+            body = {"message": env["MESSAGE"], "priority": env["PRIORITY"], "source": "dagweave"}
+            for field, key in (("description", "DESCRIPTION"), ("alias", "ALIAS")):
+                if env[key]:
+                    body[field] = env[key]
+            if env["TAGS"]:
+                body["tags"] = [t.strip() for t in env["TAGS"].split(",") if t.strip()]
+            req = urllib.request.Request(
+                env["API_URL"].rstrip("/") + "/v2/alerts",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "Authorization": "GenieKey " + env["API_KEY"]},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    print(resp.status, resp.read().decode())
+            except urllib.error.HTTPError as err:
+                print(err.code, err.read().decode(), file=sys.stderr)
+                sys.exit(1)
+            PY
+        env:
+          - name: MESSAGE
+            value: "{{inputs.parameters.message}}"
+          - name: DESCRIPTION
+            value: "{{inputs.parameters.description}}"
+          - name: PRIORITY
+            value: "{{inputs.parameters.priority}}"
+          - name: ALIAS
+            value: "{{inputs.parameters.alias}}"
+          - name: TAGS
+            value: "{{inputs.parameters.tags}}"
+          - name: API_URL
+            value: "{{inputs.parameters.api-url}}"
+          - name: API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.api-key-secret-name}}"
+                key: "{{inputs.parameters.api-key-secret-key}}"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi

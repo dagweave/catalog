@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-delete/config.schema.json",
+  "title": "kubectl delete",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "name"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "Resource kind, e.g. deployment, service, configmap.",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "default": "default"
+    }
+  }
+}

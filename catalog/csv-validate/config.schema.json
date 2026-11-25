@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/csv-validate/config.schema.json",
+  "title": "Validate a CSV's headers and row count",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["csv-content"],
+  "properties": {
+    "csv-content": {
+      "type": "string",
+      "title": "CSV content",
+      "description": "The CSV document to validate, as a string (header row required)."
+    },
+    "required-columns": {
+      "type": "string",
+      "title": "Required columns",
+      "description": "Comma-separated list of column names that must be present in the header.",
+      "default": "",
+      "examples": ["id,email,created_at"]
+    },
+    "min-rows": {
+      "type": "string",
+      "title": "Minimum rows",
+      "description": "Minimum number of data rows the CSV must contain (0 = no minimum).",
+      "default": "0"
+    }
+  }
+}

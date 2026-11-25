@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-rollout-undo/config.schema.json",
+  "title": "Roll back a workload",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "Kind of workload to roll back.",
+      "enum": ["deployment", "statefulset", "daemonset"],
+      "default": "deployment"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Name of the workload.",
+      "examples": ["checkout-api"],
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "Namespace the resource lives in.",
+      "examples": ["default"],
+      "default": "default"
+    },
+    "to-revision": {
+      "type": "string",
+      "title": "To revision",
+      "description": "Revision number to return to. Leave blank to go back one revision.",
+      "examples": ["4"],
+      "default": ""
+    },
+    "timeout": {
+      "type": "string",
+      "title": "Timeout",
+      "description": "Longest time to wait for the rollback to finish, such as 300s or 5m.",
+      "default": "300s"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs cosign-verify with these.
+# Stays smoke: needs a real signed image and its public key. The placeholder key and
+# unreachable image fail the check, which is the expected outcome.
+tier: smoke
+parameters:
+  image: "registry.example.invalid/dagweave/verify@sha256:0000000000000000000000000000000000000000000000000000000000000000"

@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs mongodb-query with these params.
+# Stays smoke: needs a reachable MongoDB. The connection URI comes from the secret, so the
+# placeholder value fails mongosh URI parsing straight away.
+tier: smoke
+parameters:
+  database: "catalog_verify"
+  collection: "items"
+  filter-json: "{}"

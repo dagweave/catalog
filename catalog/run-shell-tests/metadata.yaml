@@ -1,0 +1,36 @@
+id: run-shell-tests
+title: Run a test command
+description: >-
+  Run a test command in a working directory on a generic Node 24 image. Swap the
+  image for a different toolchain.
+category: CI/CD
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.2
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - node@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94  # node:26-alpine
+
+changelog:
+  - version: 1.0.2
+    date: 2026-09-12
+    notes: >-
+      Repin node:24-alpine to the digest the tag now points at. The old pin had
+      fallen behind its tag, which the CVE gate reads as an OS record whose reason
+      is spent. The new bytes carry the same openssl advisory and the same four npm
+      advisories as the old ones, so a test command sees the same Node 24.
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Move node from 20-alpine to 24-alpine. Fixable CRITICAL/HIGH drops from 18
+      to 5. This crosses majors: Node 20 left maintenance and no 20.x rebuild
+      carries the fixes, so a test command that relies on Node 20 behaviour needs
+      rechecking.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

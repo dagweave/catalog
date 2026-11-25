@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/email-send/config.schema.json",
+  "title": "Send an email via SMTP",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["to", "subject", "body", "from", "smtp-host", "smtp-username"],
+  "properties": {
+    "to": {
+      "type": "string",
+      "title": "To",
+      "description": "Recipient email address.",
+      "examples": ["ops@example.com"]
+    },
+    "subject": {
+      "type": "string",
+      "title": "Subject",
+      "description": "Subject line of the email."
+    },
+    "body": {
+      "type": "string",
+      "title": "Body",
+      "description": "Plain-text message body."
+    },
+    "from": {
+      "type": "string",
+      "title": "From",
+      "description": "Envelope sender / From header address.",
+      "examples": ["alerts@example.com"]
+    },
+    "smtp-host": {
+      "type": "string",
+      "title": "SMTP host",
+      "description": "Hostname of the SMTP submission server.",
+      "examples": ["smtp.example.com"]
+    },
+    "smtp-port": {
+      "type": "string",
+      "title": "SMTP port",
+      "description": "Port of the SMTP submission server (587 is STARTTLS submission).",
+      "default": "587"
+    },
+    "smtp-username": {
+      "type": "string",
+      "title": "SMTP username",
+      "description": "Username for SMTP AUTH. Often the same as the From address."
+    },
+    "password-secret-name": {
+      "type": "string",
+      "title": "Password secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace holding the SMTP password.",
+      "default": "smtp-password"
+    },
+    "password-secret-key": {
+      "type": "string",
+      "title": "Password secret key",
+      "description": "Key within the Secret that holds the SMTP password.",
+      "default": "password"
+    }
+  }
+}

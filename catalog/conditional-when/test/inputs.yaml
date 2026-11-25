@@ -1,0 +1,6 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs conditional-when with these params.
+tier: full
+parameters:
+  condition: "true"
+  value: "hello-from-harness"

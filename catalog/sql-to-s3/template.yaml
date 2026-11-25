@@ -1,0 +1,101 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sql-to-s3
+  labels:
+    dagweave.io/catalog-item: sql-to-s3
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.1.2"
+    dagweave.io/catalog-category: "Data"
+spec:
+  entrypoint: export
+  templates:
+    - name: export
+      inputs:
+        parameters:
+          # SQL query to run against the Postgres database.
+          - name: query
+          # Target S3 bucket and key for the CSV result (no s3:// prefix on bucket).
+          - name: bucket
+          - name: key
+          # AWS region of the bucket.
+          - name: region
+            default: us-east-1
+          # Name of the Kubernetes Secret holding the Postgres connection string
+          # (DSN / libpq URL), plus the key within it.
+          - name: db-secret-name
+            default: postgres-credentials
+          - name: db-secret-key
+            default: connection-string
+          # Name of the Kubernetes Secret holding the AWS credentials, plus the keys
+          # within it.
+          - name: aws-secret-name
+            default: aws-credentials
+          - name: aws-access-key-id-key
+            default: access-key-id
+          - name: aws-secret-access-key-key
+            default: secret-access-key
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # python:3.15-slim
+        #
+        # This image has no Postgres driver or S3 client, so both are installed from
+        # PyPI at run time, at pinned versions. ./Dockerfile builds an image with them
+        # included; once it is published, this item moves to it. Until then, keep the
+        # pip pins here and in the Dockerfile the same.
+        image: python@sha256:94d3426f1def7db4a106a232ac121bfd975393e5dfd40a619b955fae45fe7913
+        command: [sh, -c]
+        # The quoted heredoc (<<'PY') passes the program to python with no shell
+        # expansion, and every user value (query, bucket, key, credentials)
+        # is read from an env var via os.environ, never interpolated into code.
+        args:
+          - |
+            set -eu
+            pip install --quiet --no-cache-dir psycopg2-binary==2.9.13 boto3==1.43.68
+            python - <<'PY'
+            import os, csv, io, boto3, psycopg2
+            conn = psycopg2.connect(os.environ["DATABASE_DSN"])
+            cur = conn.cursor()
+            cur.execute(os.environ["SQL_QUERY"])
+            buf = io.StringIO()
+            w = csv.writer(buf)
+            if cur.description:
+                w.writerow([d[0] for d in cur.description])
+                for row in cur:
+                    w.writerow(row)
+            cur.close()
+            conn.close()
+            body = buf.getvalue().encode("utf-8")
+            boto3.client("s3").put_object(
+                Bucket=os.environ["S3_BUCKET"],
+                Key=os.environ["S3_KEY"],
+                Body=body,
+            )
+            print("OK: wrote %d bytes to s3://%s/%s" % (
+                len(body), os.environ["S3_BUCKET"], os.environ["S3_KEY"]))
+            PY
+        env:
+          - name: SQL_QUERY
+            value: "{{inputs.parameters.query}}"
+          - name: S3_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: S3_KEY
+            value: "{{inputs.parameters.key}}"
+          - name: AWS_DEFAULT_REGION
+            value: "{{inputs.parameters.region}}"
+          - name: DATABASE_DSN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.db-secret-name}}"
+                key: "{{inputs.parameters.db-secret-key}}"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-access-key-id-key}}"
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-secret-access-key-key}}"

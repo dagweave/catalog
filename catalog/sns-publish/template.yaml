@@ -1,0 +1,80 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sns-publish
+  labels:
+    dagweave.io/catalog-item: sns-publish
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Notifications"
+spec:
+  entrypoint: publish
+  templates:
+    - name: publish
+      inputs:
+        parameters:
+          - name: topic-arn
+          - name: message
+          - name: subject
+            default: ""
+          - name: message-group-id
+            default: ""
+          - name: region
+            default: "us-east-1"
+          - name: aws-secret-name
+            default: "aws-credentials"
+          - name: aws-access-key-id-key
+            default: "access-key-id"
+          - name: aws-secret-access-key-key
+            default: "secret-access-key"
+      outputs:
+        parameters:
+          # Id SNS gave the message.
+          - name: message-id
+            valueFrom:
+              path: /tmp/message-id
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # amazon/aws-cli:2.39.3
+        image: amazon/aws-cli@sha256:d557b3524475d70dd3104cf44d96568ee3188897b73a6ece2b37aa50e1af362f
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            set -- sns publish --topic-arn "${TOPIC_ARN}" --message "${MESSAGE}" --query MessageId --output text
+            if [ -n "${SUBJECT}" ]; then set -- "$@" --subject "${SUBJECT}"; fi
+            if [ -n "${MESSAGE_GROUP_ID}" ]; then set -- "$@" --message-group-id "${MESSAGE_GROUP_ID}"; fi
+            aws "$@" | tee /tmp/message-id
+        env:
+          - name: TOPIC_ARN
+            value: "{{inputs.parameters.topic-arn}}"
+          - name: MESSAGE
+            value: "{{inputs.parameters.message}}"
+          - name: SUBJECT
+            value: "{{inputs.parameters.subject}}"
+          - name: MESSAGE_GROUP_ID
+            value: "{{inputs.parameters.message-group-id}}"
+          - name: AWS_DEFAULT_REGION
+            value: "{{inputs.parameters.region}}"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-access-key-id-key}}"
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-secret-access-key-key}}"
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi

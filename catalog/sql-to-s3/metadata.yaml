@@ -1,0 +1,60 @@
+id: sql-to-s3
+title: Run a SQL query and write results to S3 as CSV
+description: >-
+  Run a SQL query against a Postgres database and write the result set to Amazon
+  S3 as a CSV object. Connection string and AWS credentials are read from
+  Kubernetes Secrets.
+category: Data
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.1.2
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. The base is a stock
+# python:3.13-slim, which has neither the Postgres driver nor the S3 client this item
+# imports, so the template installs both from PyPI at pinned versions. That gap is why
+# this is the one item with a Dockerfile: it does the install at build time. The ref
+# here becomes ghcr.io/dagweave/catalog/sql-to-s3 once that package is public.
+imageRefs:
+  - python@sha256:94d3426f1def7db4a106a232ac121bfd975393e5dfd40a619b955fae45fe7913  # python:3.15-slim
+
+changelog:
+  - version: 1.1.2
+    date: 2026-10-16
+    notes: >-
+      Repin python on 3.15-slim and move psycopg2-binary 2.9.12 to 2.9.13, the
+      first release with CPython 3.15 wheels. 2.9.12 had none, so pip fell back to
+      building it from source and failed for want of pg_config.
+  - version: 1.1.1
+    date: 2026-08-18
+    notes: >-
+      Repin python:3.13-slim on the current digest, in ./Dockerfile as well as
+      here. Same tag, CPython 3.13.14 to 3.13.15, and Entrypoint, Cmd, User and
+      WorkingDir are identical on both. The repin clears nothing: util-linux
+      CVE-2026-53615 is on the new bytes too. What it buys is a record that
+      holds, because an OS baseline covers a pin only while that pin is its
+      tag's head, and this one had fallen behind. pip also moves 26.1.2 to
+      26.2.1, which ships an SBOM of its vendored tree, so trivy now reports the
+      msgpack and setuptools the old pin already vendored without declaring;
+      both are recorded in hack/image-cve-exceptions.txt. This is the one item
+      that runs pip, and it runs it with --no-cache-dir, which is the cache
+      msgpack serialises. psycopg2-binary 2.9.12 and boto3 1.43.68 both resolve
+      to wheels on this interpreter, so no sdist build runs either.
+  - version: 1.1.0
+    date: 2026-08-12
+    notes: >-
+      Cut ahead of the first image push: build-item-images reads the tag it pushes
+      out of this file, so the version has to move before the dispatch or the first
+      tag names the release that installs psycopg2-binary and boto3 from PyPI on
+      every run. The template still does that install. It moves onto the image, and
+      this entry gets the digest, once the package exists and is public.
+  - version: 1.0.1
+    date: 2026-08-11
+    notes: >-
+      Pin psycopg2-binary to 2.9.12 and boto3 to 1.43.68 in the run-time install.
+      They floated, so the digest froze the image and not the code that ran in it.
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

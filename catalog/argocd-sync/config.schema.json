@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/argocd-sync/config.schema.json",
+  "title": "Sync an Argo CD application",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["app", "server-url"],
+  "properties": {
+    "app": {
+      "type": "string",
+      "title": "App",
+      "description": "Name of the Argo CD application.",
+      "examples": ["checkout-api"],
+      "minLength": 1
+    },
+    "server-url": {
+      "type": "string",
+      "title": "Server url",
+      "description": "Address of the Argo CD server, with https://.",
+      "examples": ["https://argocd.example.com"],
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "title": "Revision",
+      "description": "Git revision to sync to. Leave blank to use the revision the application tracks.",
+      "default": ""
+    },
+    "prune": {
+      "type": "string",
+      "title": "Prune",
+      "description": "Set to \"true\" to delete resources that are no longer in Git.",
+      "enum": ["true", "false"],
+      "default": "false"
+    },
+    "wait-for-health": {
+      "type": "string",
+      "title": "Wait for health",
+      "description": "Set to \"true\" to wait for the application to report Healthy after the sync.",
+      "enum": ["true", "false"],
+      "default": "true"
+    },
+    "timeout": {
+      "type": "string",
+      "title": "Timeout",
+      "description": "Seconds to wait for the sync, counted again from the same start for health.",
+      "default": "300"
+    },
+    "insecure": {
+      "type": "string",
+      "title": "Insecure",
+      "description": "Set to \"true\" to skip TLS certificate checks, for a server with a self-signed certificate.",
+      "enum": ["true", "false"],
+      "default": "false"
+    },
+    "token-secret-name": {
+      "type": "string",
+      "title": "Token secret name",
+      "description": "Name of the Kubernetes Secret that holds an Argo CD API token.",
+      "default": "argocd-auth"
+    },
+    "token-secret-key": {
+      "type": "string",
+      "title": "Token secret key",
+      "description": "Key in that Secret that holds the token.",
+      "default": "token"
+    }
+  }
+}

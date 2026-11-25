@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-apply/config.schema.json",
+  "title": "kubectl apply",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "manifest": {
+      "type": "string",
+      "title": "Manifest (inline YAML)",
+      "description": "Inline manifest YAML to apply. Used when a manifest path is not given.",
+      "default": ""
+    },
+    "manifest-path": {
+      "type": "string",
+      "title": "Manifest path",
+      "description": "Path to a manifest file to apply instead of the inline manifest.",
+      "default": ""
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "default": "default"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/hadolint-lint/config.schema.json",
+  "title": "Lint a Dockerfile",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "dockerfile": {
+      "type": "string",
+      "title": "Dockerfile",
+      "description": "Path to the Dockerfile.",
+      "default": "/work/Dockerfile"
+    },
+    "failure-threshold": {
+      "type": "string",
+      "title": "Failure threshold",
+      "description": "Lowest severity that fails the step.",
+      "enum": ["error", "warning", "info", "style"],
+      "default": "warning"
+    }
+  }
+}

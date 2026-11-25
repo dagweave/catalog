@@ -1,0 +1,35 @@
+id: csv-validate
+title: Validate a CSV's headers and row count
+description: >-
+  Validate that a CSV document has a header row containing a required set of
+  columns and at least a minimum number of data rows; fails the step otherwise.
+category: Data
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.1
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - python@sha256:94d3426f1def7db4a106a232ac121bfd975393e5dfd40a619b955fae45fe7913  # python:3.15-slim
+
+changelog:
+  - version: 1.0.1
+    date: 2026-08-18
+    notes: >-
+      Repin python:3.13-slim on the current digest. Same tag, CPython 3.13.14 to
+      3.13.15, and Entrypoint, Cmd, User and WorkingDir are identical on both.
+      The repin clears nothing: util-linux CVE-2026-53615 is on the new bytes
+      too. What it buys is a record that holds, because an OS baseline covers a
+      pin only while that pin is its tag's head, and this one had fallen behind.
+      pip also moves 26.1.2 to 26.2.1, which ships an SBOM of its vendored tree,
+      so trivy now reports the msgpack and setuptools the old pin already
+      vendored without declaring; both are recorded in
+      hack/image-cve-exceptions.txt. This item runs python -c over the stdlib
+      and never invokes pip.
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

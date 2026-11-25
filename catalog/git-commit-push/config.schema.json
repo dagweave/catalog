@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/git-commit-push/config.schema.json",
+  "title": "Git Commit & Push",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["commit-message", "branch"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "title": "Working directory",
+      "description": "Directory containing the checked-out repo to commit.",
+      "default": "/work"
+    },
+    "commit-message": {
+      "type": "string",
+      "title": "Commit message",
+      "minLength": 1
+    },
+    "author-name": {
+      "type": "string",
+      "title": "Author name",
+      "default": "workflow-bot"
+    },
+    "author-email": {
+      "type": "string",
+      "title": "Author email",
+      "default": "workflow-bot@dagweave.com"
+    },
+    "branch": {
+      "type": "string",
+      "title": "Target branch",
+      "default": "main",
+      "minLength": 1
+    },
+    "secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Kubernetes Secret with the git username/password keys.",
+      "default": "git-credentials"
+    },
+    "username-key": {
+      "type": "string",
+      "title": "Username key",
+      "default": "username"
+    },
+    "password-key": {
+      "type": "string",
+      "title": "Password key",
+      "default": "password"
+    }
+  }
+}

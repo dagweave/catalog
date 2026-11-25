@@ -1,0 +1,11 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs mysql-query with these params.
+# Stays smoke: needs a reachable MySQL. 127.0.0.1 refuses the connection inside the pod
+# immediately, which fails deterministically instead of hanging on a DNS lookup.
+tier: smoke
+parameters:
+  query: "SELECT 1"
+  host: "127.0.0.1"
+  port: "3306"
+  database: "catalog_verify"
+  user: "verify"

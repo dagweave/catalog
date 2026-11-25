@@ -1,0 +1,61 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: s3-list
+  labels:
+    dagweave.io/catalog-item: s3-list
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-category: "Object storage"
+spec:
+  entrypoint: list
+  templates:
+    - name: list
+      inputs:
+        parameters:
+          # S3 bucket name to list (no s3:// prefix).
+          - name: bucket
+          # Key prefix to list under. Empty lists the whole bucket.
+          - name: prefix
+            default: ""
+          # AWS region of the bucket.
+          - name: region
+            default: us-east-1
+          # Name of the Kubernetes Secret in the run namespace holding the AWS
+          # credentials, plus the keys within it.
+          - name: aws-secret-name
+            default: aws-credentials
+          - name: aws-access-key-id-key
+            default: access-key-id
+          - name: aws-secret-access-key-key
+            default: secret-access-key
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # amazon/aws-cli:2.39.3
+        image: amazon/aws-cli@sha256:d557b3524475d70dd3104cf44d96568ee3188897b73a6ece2b37aa50e1af362f
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a bucket/prefix containing shell metacharacters is safe; each $VAR is
+        # referenced double-quoted.
+        args:
+          - |
+            set -eu
+            aws s3 ls "s3://${S3_BUCKET}/${S3_PREFIX}" --recursive
+        env:
+          - name: S3_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: S3_PREFIX
+            value: "{{inputs.parameters.prefix}}"
+          - name: AWS_DEFAULT_REGION
+            value: "{{inputs.parameters.region}}"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-access-key-id-key}}"
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-secret-access-key-key}}"

@@ -1,0 +1,18 @@
+id: pg-dump-to-s3
+title: Back up PostgreSQL to S3
+description: >-
+  Dump a PostgreSQL database with pg_dump and upload the dump file to an S3 bucket.
+  Restore it with pg_restore.
+category: Databases
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - cgr.dev/chainguard/postgres@sha256:dfc3fba4527ef4bf91eaf9ee518589447f4f2ca3bea47c914bc50e959b3721cb  # cgr.dev/chainguard/postgres:latest-dev
+  - amazon/aws-cli@sha256:d557b3524475d70dd3104cf44d96568ee3188897b73a6ece2b37aa50e1af362f  # amazon/aws-cli:2.39.3
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

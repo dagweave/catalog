@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/redis-command/config.schema.json",
+  "title": "Run a Redis command",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["host", "command"],
+  "properties": {
+    "host": {
+      "type": "string",
+      "title": "Host",
+      "description": "Redis server host.",
+      "examples": ["redis.default.svc", "cache.internal"]
+    },
+    "port": {
+      "type": "string",
+      "title": "Port",
+      "description": "Redis server port.",
+      "default": "6379"
+    },
+    "command": {
+      "type": "string",
+      "title": "Command",
+      "description": "The Redis command to run.",
+      "examples": ["GET", "SET", "LPUSH"]
+    },
+    "args": {
+      "type": "string",
+      "title": "Arguments",
+      "description": "Space-separated arguments for the command.",
+      "default": "",
+      "examples": ["mykey myvalue"]
+    },
+    "password-secret-name": {
+      "type": "string",
+      "title": "Password secret name",
+      "description": "Name of the Kubernetes Secret holding the AUTH password.",
+      "default": "redis-password"
+    },
+    "password-secret-key": {
+      "type": "string",
+      "title": "Password secret key",
+      "description": "Key within the Secret that holds the password.",
+      "default": "password"
+    }
+  }
+}

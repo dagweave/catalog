@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs kubectl-apply with these params.
+# The manifest is JSON because the harness fixture reader takes one line per parameter.
+# Stays smoke: the workflow pod's default ServiceAccount gets only Argo's executor/pod-manager
+# roles from the quick-start install, so applying a ConfigMap is RBAC-denied.
+tier: smoke
+parameters:
+  manifest: '{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"catalog-verify"},"data":{"ok":"true"}}'
+  namespace: "default"

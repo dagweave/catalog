@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/pg-vacuum-analyze/config.schema.json",
+  "title": "Vacuum and analyze PostgreSQL",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["host", "database", "user"],
+  "properties": {
+    "host": {
+      "type": "string",
+      "title": "Host",
+      "description": "PostgreSQL server host.",
+      "examples": ["db.internal", "postgres.default.svc"],
+      "minLength": 1
+    },
+    "port": {
+      "type": "string",
+      "title": "Port",
+      "description": "PostgreSQL server port.",
+      "default": "5432"
+    },
+    "database": {
+      "type": "string",
+      "title": "Database",
+      "description": "Database to connect to.",
+      "minLength": 1
+    },
+    "user": {
+      "type": "string",
+      "title": "User",
+      "description": "User to connect as.",
+      "minLength": 1
+    },
+    "tables": {
+      "type": "string",
+      "title": "Tables",
+      "description": "Comma-separated tables to process. Leave blank to process the whole database.",
+      "examples": ["orders,order_items"],
+      "default": ""
+    },
+    "full": {
+      "type": "string",
+      "title": "Full",
+      "description": "Set to \"true\" for VACUUM FULL, which rewrites the tables and locks them while it runs.",
+      "enum": ["true", "false"],
+      "default": "false"
+    },
+    "password-secret-name": {
+      "type": "string",
+      "title": "Password secret name",
+      "description": "Name of the Kubernetes Secret that holds the user's password.",
+      "default": "postgres-password"
+    },
+    "password-secret-key": {
+      "type": "string",
+      "title": "Password secret key",
+      "description": "Key in that Secret that holds the password.",
+      "default": "password"
+    }
+  }
+}

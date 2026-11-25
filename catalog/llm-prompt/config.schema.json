@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/llm-prompt/config.schema.json",
+  "title": "Prompt an LLM (OpenAI-compatible)",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "prompt"],
+  "properties": {
+    "base-url": {
+      "type": "string",
+      "title": "Base URL",
+      "description": "Base URL of an OpenAI-compatible API. The request goes to <base-url>/v1/chat/completions.",
+      "default": "https://api.openai.com",
+      "examples": ["https://api.openai.com", "https://openrouter.ai/api"]
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "Model identifier understood by the target endpoint.",
+      "examples": ["gpt-4o-mini"]
+    },
+    "prompt": {
+      "type": "string",
+      "title": "Prompt",
+      "description": "The user prompt to send."
+    },
+    "api-key-secret-name": {
+      "type": "string",
+      "title": "API key secret name",
+      "description": "Name of the Kubernetes Secret holding the API key (sent as a bearer token).",
+      "default": "llm-api-key"
+    },
+    "api-key-secret-key": {
+      "type": "string",
+      "title": "API key secret key",
+      "description": "Key within the Secret that holds the API key.",
+      "default": "api-key"
+    }
+  }
+}

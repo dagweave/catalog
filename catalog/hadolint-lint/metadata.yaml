@@ -1,0 +1,17 @@
+id: hadolint-lint
+title: Lint a Dockerfile
+description: >-
+  Check a Dockerfile against Hadolint's rules for common mistakes and bad practice,
+  and fail the step at the severity you choose.
+category: CI/CD
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - hadolint/hadolint@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d  # hadolint/hadolint:v2.15.1
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

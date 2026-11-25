@@ -1,0 +1,8 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs huggingface-inference with these params.
+# Stays smoke: needs a real HuggingFace token. The router host is hardcoded in the template, so
+# the placeholder token does reach it and comes back 401.
+tier: smoke
+parameters:
+  model: "distilbert-base-uncased"
+  input-text: "catalog verify smoke run"

@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/embed-text/config.schema.json",
+  "title": "Embed text (OpenAI-compatible)",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["model", "input-text"],
+  "properties": {
+    "base-url": {
+      "type": "string",
+      "title": "Base URL",
+      "description": "Base URL of an OpenAI-compatible API. The request goes to <base-url>/v1/embeddings.",
+      "default": "https://api.openai.com",
+      "examples": ["https://api.openai.com"]
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "Embedding model identifier understood by the target endpoint.",
+      "examples": ["text-embedding-3-small"]
+    },
+    "input-text": {
+      "type": "string",
+      "title": "Input text",
+      "description": "The text to embed."
+    },
+    "api-key-secret-name": {
+      "type": "string",
+      "title": "API key secret name",
+      "description": "Name of the Kubernetes Secret holding the API key (sent as a bearer token).",
+      "default": "embeddings-api-key"
+    },
+    "api-key-secret-key": {
+      "type": "string",
+      "title": "API key secret key",
+      "description": "Key within the Secret that holds the API key.",
+      "default": "api-key"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+id: kubectl-cordon-node
+title: Cordon or uncordon a node
+description: >-
+  Stop new pods from landing on a node, or let them land on it again, without touching
+  the pods already there.
+category: Kubernetes
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - cgr.dev/chainguard/kubectl@sha256:98f9c337808ecf5d5e80b79af4345762a3d8c803ebf8c857d2dddabf885107ba  # cgr.dev/chainguard/kubectl:latest-dev
+
+localSupport:
+  status: unsupported
+  reason: >-
+    This step runs kubectl with whatever identity the pod is given. On Dagweave Local
+    that is the default service account of the hidden cluster's argo namespace, which
+    Argo's quick-start install grants create, get and patch on pods and create and get
+    on workflows, and nothing anywhere else. Cordoning patches a node, which that
+    account cannot do, so the step fails on a 403 rather than touching anything. The
+    cluster you meant is one this run cannot reach.
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

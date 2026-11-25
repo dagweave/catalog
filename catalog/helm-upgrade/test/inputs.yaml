@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs helm-upgrade with these params.
+# Stays smoke: helm needs a reachable chart repo, plus secrets/release RBAC that the workflow
+# pod's default ServiceAccount is not granted by the Argo quick-start install.
+tier: smoke
+parameters:
+  release: "catalog-verify"
+  chart: "oci://registry.example.invalid/charts/verify"
+  namespace: "default"

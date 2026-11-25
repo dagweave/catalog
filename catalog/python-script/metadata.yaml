@@ -1,0 +1,17 @@
+id: python-script
+title: Run a Python script
+description: >-
+  Run a Python script you paste in, in a working directory of your choice, after
+  installing any pip packages you list.
+category: CI/CD
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - cgr.dev/chainguard/python@sha256:8a5780972067cfba4592b10e786a889807ed876c1100f89410fd0ed4e398992c  # cgr.dev/chainguard/python:latest-dev
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

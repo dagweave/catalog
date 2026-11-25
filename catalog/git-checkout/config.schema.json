@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/git-checkout/config.schema.json",
+  "title": "Git Checkout",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo-url"],
+  "properties": {
+    "repo-url": {
+      "type": "string",
+      "title": "Repository URL",
+      "description": "HTTPS clone URL of the repository.",
+      "minLength": 1,
+      "examples": ["https://github.com/octocat/hello-world.git"]
+    },
+    "revision": {
+      "type": "string",
+      "title": "Revision",
+      "description": "Branch, tag, or commit SHA to check out.",
+      "default": "main"
+    },
+    "path": {
+      "type": "string",
+      "title": "Destination path",
+      "description": "Directory to clone into.",
+      "default": "/work"
+    },
+    "secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Kubernetes Secret with the git username/password. Optional for a public repo.",
+      "default": "git-credentials"
+    },
+    "username-key": {
+      "type": "string",
+      "title": "Username key",
+      "description": "Key within the Secret holding the git username.",
+      "default": "username"
+    },
+    "password-key": {
+      "type": "string",
+      "title": "Password key",
+      "description": "Key within the Secret holding the git password or token.",
+      "default": "password"
+    }
+  }
+}

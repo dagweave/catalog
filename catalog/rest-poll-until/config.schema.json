@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/rest-poll-until/config.schema.json",
+  "title": "Poll a URL until a condition holds",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "jq-condition"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "title": "URL",
+      "description": "Absolute URL to poll (GET). Its JSON response is evaluated each attempt.",
+      "examples": ["https://api.example.com/jobs/123"]
+    },
+    "jq-condition": {
+      "type": "string",
+      "title": "jq condition",
+      "description": "A jq boolean filter over the JSON response. When it evaluates truthy the poll succeeds.",
+      "examples": [".status == \"complete\"", ".ready == true"]
+    },
+    "interval-seconds": {
+      "type": "string",
+      "title": "Interval (seconds)",
+      "description": "Seconds to wait between attempts.",
+      "default": "10",
+      "pattern": "^[0-9]+$"
+    },
+    "max-attempts": {
+      "type": "string",
+      "title": "Max attempts",
+      "description": "Maximum number of attempts before failing.",
+      "default": "30",
+      "pattern": "^[0-9]+$"
+    }
+  }
+}

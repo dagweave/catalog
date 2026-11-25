@@ -1,0 +1,6 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs json-transform with these params.
+tier: full
+parameters:
+  input-json: '{"items":[{"id":1},{"id":2}]}'
+  jq-filter: ".items | map(.id)"

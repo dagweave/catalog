@@ -1,0 +1,4 @@
+# Outcome assertions for hack/verify-catalog.sh, checked at tier: full (see inputs.yaml).
+# Structural, not byte-exact: the terminal phase is the contract, container output is not.
+full:
+  phase: Succeeded

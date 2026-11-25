@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/http-request-curl/config.schema.json",
+  "title": "HTTP request",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url"
+  ],
+  "properties": {
+    "method": {
+      "type": "string",
+      "title": "Method",
+      "description": "HTTP method to use.",
+      "enum": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "default": "GET"
+    },
+    "url": {
+      "type": "string",
+      "title": "URL",
+      "description": "Absolute request URL.",
+      "examples": [
+        "https://api.example.com/v1/resource"
+      ]
+    },
+    "body": {
+      "type": "string",
+      "title": "Body",
+      "description": "Optional request body. Sent only when non-empty.",
+      "default": ""
+    },
+    "content-type": {
+      "type": "string",
+      "title": "Content-Type",
+      "description": "Content-Type header value for the request.",
+      "default": "application/json"
+    },
+    "token-secret-name": {
+      "type": "string",
+      "title": "Token secret name",
+      "description": "Name of the Kubernetes Secret holding an optional bearer token. If the Secret is absent the Authorization header is omitted.",
+      "default": "http-bearer-token"
+    },
+    "token-secret-key": {
+      "type": "string",
+      "title": "Token secret key",
+      "description": "Key within the Secret that holds the bearer token.",
+      "default": "token"
+    }
+  }
+}

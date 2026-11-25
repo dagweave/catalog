@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/http-callback-gate/config.schema.json",
+  "title": "Wait for an external HTTP callback",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message",
+      "description": "Informational message describing what the workflow is waiting for.",
+      "default": "Waiting for an external system to resume this node."
+    }
+  }
+}

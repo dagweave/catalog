@@ -1,0 +1,12 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs opsgenie-alert with these.
+# Stays smoke: needs a real Opsgenie API key. The placeholder key is rejected with a 401,
+# which is an external failure.
+tier: smoke
+parameters:
+  message: "catalog verify smoke run"
+  description: ""
+  priority: "P5"
+  alias: ""
+  tags: ""
+  api-url: "https://api.opsgenie.com"

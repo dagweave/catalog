@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/node-script/config.schema.json",
+  "title": "Run a Node.js script",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["script"],
+  "properties": {
+    "script": {
+      "type": "string",
+      "title": "Script",
+      "description": "The JavaScript source to run.",
+      "examples": ["console.log(\"hello\")"],
+      "minLength": 1
+    },
+    "work-dir": {
+      "type": "string",
+      "title": "Work dir",
+      "description": "Directory to run the script in, such as the checked-out repo root.",
+      "default": "."
+    },
+    "npm-packages": {
+      "type": "string",
+      "title": "Npm packages",
+      "description": "Space-separated npm packages to install first, pinned to a version. Leave blank to use only what Node ships.",
+      "examples": ["yaml@2.8.1"],
+      "default": ""
+    }
+  }
+}

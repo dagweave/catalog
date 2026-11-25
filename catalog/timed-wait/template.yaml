@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: timed-wait
+  labels:
+    dagweave.io/catalog-item: timed-wait
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Approval"
+spec:
+  entrypoint: wait
+  templates:
+    - name: wait
+      inputs:
+        parameters:
+          # How long to pause. Accepts an Argo duration string: a bare number of
+          # seconds ("300") or a unit-suffixed value ("30s", "10m", "1h", "2h30m").
+          - name: duration
+            default: "1h"
+      # A suspend node with a duration resumes automatically once the duration
+      # elapses (it can also be resumed early via the Argo UI / resume API). No container
+      # runs, and the steps after it wait for the duration.
+      suspend:
+        duration: "{{inputs.parameters.duration}}"

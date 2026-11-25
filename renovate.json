@@ -1,0 +1,69 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "dependencyDashboard": true,
+  "pinDigests": true,
+  "description": "Opens update pull requests once a day, before 05:00 UTC.",
+  "schedule": ["before 5am"],
+  "timezone": "Etc/UTC",
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "catalog-images",
+  "ignoreTests": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Digest-pinned images in each item's template.yaml. The tag is in a `# NAME:TAG` comment above the `image:` line, possibly with other comment lines between, and the digest is on the `image:` line. Renovate updates both.",
+      "managerFilePatterns": ["/^catalog/.*/template\\.yaml$/"],
+      "matchStrings": [
+        "# (?<depName>[^\\s:/]+(?:/[^\\s:/]+)*):(?<currentValue>[^\\s#]+)[^\\n]*\\n(?:\\s*#[^\\n]*\\n)*\\s*image: [^\\s@]+@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The same images under `imageRefs:` in each item's metadata.yaml, with the tag in a trailing `# NAME:TAG` comment, so this file updates together with template.yaml.",
+      "managerFilePatterns": ["/^catalog/.*/metadata\\.yaml$/"],
+      "matchStrings": [
+        "- (?<depName>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)\\s+#\\s*[^\\s:]+:(?<currentValue>[^\\s#]+)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Every update merges itself once all of its checks pass. A failing check leaves the pull request open.",
+      "matchPackageNames": ["*"],
+      "automerge": true
+    },
+    {
+      "description": "Everything except majors shares one pull request, so the checks run once per batch instead of once per update. Each major gets a pull request of its own.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "catalog non-major"
+    },
+    {
+      "description": "helm 4 is declined in helm-upgrade's changelog, so the item stays on helm 3. Delete this rule to take helm 4.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alpine/helm"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "mysql-query connects to users' own servers, so it stays on the 8.4 LTS client, which works with 8.0 and 8.4 servers. Newer lines are Innovation releases, and 9.0 removed mysql_native_password. Delete this rule to take a newer line.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mysql"],
+      "allowedVersions": "<9"
+    },
+    {
+      "description": "A record in hack/image-cve-exceptions.txt covers one exact ref, so any bump orphans it.",
+      "matchDatasources": ["docker"],
+      "prBodyNotes": [
+        "**Check `hack/image-cve-exceptions.txt`.** A record there covers one exact digest, so an image this pull request moves loses its record and the `scan` check fails it as `VENDORED-NEW` or `OS-VULNERABLE`. Rescan the new digest and rewrite the record, or delete it if the new image scans clean. The pull request merges itself once every check passes."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs git-commit-push with these params.
+# Stays smoke: the item commits a working tree a prior step checked out, and pushes it with
+# real credentials. Neither exists in a single-step verify run.
+tier: smoke
+parameters:
+  path: "/work"
+  commit-message: "catalog verify smoke run"
+  branch: "main"

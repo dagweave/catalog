@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/webhook-post/config.schema.json",
+  "title": "POST JSON to a webhook",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "json-body"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "title": "Webhook URL",
+      "description": "Absolute webhook URL to POST the JSON payload to.",
+      "examples": ["https://hooks.example.com/services/T000/B000/XXXX"]
+    },
+    "json-body": {
+      "type": "string",
+      "title": "JSON body",
+      "description": "The raw JSON payload to send as the request body.",
+      "examples": ["{\"event\":\"deploy\",\"status\":\"ok\"}"]
+    },
+    "auth-secret-name": {
+      "type": "string",
+      "title": "Auth secret name",
+      "description": "Name of the Kubernetes Secret holding an optional Authorization header value (e.g. \"Bearer abc123\"). If the Secret is absent the header is omitted.",
+      "default": "webhook-auth"
+    },
+    "auth-secret-key": {
+      "type": "string",
+      "title": "Auth secret key",
+      "description": "Key within the Secret that holds the Authorization header value.",
+      "default": "authorization"
+    }
+  }
+}

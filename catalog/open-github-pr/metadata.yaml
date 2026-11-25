@@ -1,0 +1,23 @@
+id: open-github-pr
+title: Open a GitHub pull request
+description: >-
+  Open a pull request on GitHub via the REST API (POST /repos/{owner}/{repo}/pulls),
+  using a token read from a Kubernetes Secret. Inputs are the repo, head and base
+  branches, and the PR title/body.
+category: Git
+
+version: 1.0.1
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93  # curlimages/curl:8.23.0
+
+changelog:
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Move curlimages/curl from 8.11.1 to 8.21.0. Fixable CRITICAL/HIGH drops
+      from 26 to 1.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

@@ -1,0 +1,22 @@
+id: postgres-query
+title: Run a PostgreSQL query
+description: >-
+  Run a SQL query against a PostgreSQL database with psql, using a password read
+  from a Kubernetes Secret.
+category: Databases
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.0
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - postgres@sha256:8b0ff4cdf221f0c53d7fcda681d3b461be725c492cd881c5ec9c0ad25023f188  # postgres:19-alpine
+
+changelog:
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

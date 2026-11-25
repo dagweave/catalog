@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: manual-approval
+  labels:
+    dagweave.io/catalog-item: manual-approval
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Approval"
+spec:
+  entrypoint: approve
+  templates:
+    - name: approve
+      inputs:
+        parameters:
+          # Informational message shown to the approver describing what they are
+          # approving. Surfaced on the suspended node; it does not affect execution.
+          - name: message
+            default: "Manual approval required. Resume this node to continue."
+      # A suspend node pauses the workflow indefinitely until a human resumes it
+      # (Argo UI "Resume", `argo resume <workflow>`, or the resume API). No container
+      # runs, and the steps after it wait until it is resumed.
+      suspend: {}

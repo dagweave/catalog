@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/gcs-upload/config.schema.json",
+  "title": "Upload a file to Google Cloud Storage",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bucket", "object", "source-path"],
+  "properties": {
+    "bucket": {
+      "type": "string",
+      "title": "Bucket",
+      "description": "Target GCS bucket name (no gs:// prefix).",
+      "examples": ["my-gcs-bucket"]
+    },
+    "object": {
+      "type": "string",
+      "title": "Object name",
+      "description": "Destination object name within the bucket.",
+      "examples": ["reports/2026/summary.csv"]
+    },
+    "source-path": {
+      "type": "string",
+      "title": "Source path",
+      "description": "Local path of the file to upload."
+    },
+    "gcp-secret-name": {
+      "type": "string",
+      "title": "GCP secret name",
+      "description": "Name of the Kubernetes Secret holding the GCP service-account JSON key.",
+      "default": "gcp-credentials"
+    },
+    "gcp-secret-key": {
+      "type": "string",
+      "title": "GCP secret key",
+      "description": "Key within the Secret that holds the service-account JSON key.",
+      "default": "key.json"
+    }
+  }
+}

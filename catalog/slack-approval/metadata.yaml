@@ -1,0 +1,27 @@
+id: slack-approval
+title: Request approval in Slack
+description: >-
+  Post an approval-request message to a Slack channel, then pause the workflow at an Argo
+  suspend node until a human resumes it.
+category: Approval
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.1
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. The Slack notify step
+# uses a public base image; the approval wait is a pure Argo suspend node.
+imageRefs:
+  - curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93  # curlimages/curl:8.23.0
+
+changelog:
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Move curlimages/curl from 8.11.1 to 8.21.0. Fixable CRITICAL/HIGH drops
+      from 26 to 1.
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

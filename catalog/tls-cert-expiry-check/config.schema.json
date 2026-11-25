@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/tls-cert-expiry-check/config.schema.json",
+  "title": "Check a TLS certificate's expiry",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["host"],
+  "properties": {
+    "host": {
+      "type": "string",
+      "title": "Host",
+      "description": "Host to connect to.",
+      "examples": ["www.example.com"],
+      "minLength": 1
+    },
+    "port": {
+      "type": "string",
+      "title": "Port",
+      "description": "Port to connect to.",
+      "default": "443"
+    },
+    "server-name": {
+      "type": "string",
+      "title": "Server name",
+      "description": "Name to ask for with SNI. Leave blank to use the host.",
+      "default": ""
+    },
+    "min-days": {
+      "type": "string",
+      "title": "Min days",
+      "description": "Fail if the certificate has fewer than this many days left.",
+      "default": "14"
+    }
+  }
+}

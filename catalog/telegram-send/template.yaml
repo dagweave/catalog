@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: telegram-send
+  labels:
+    dagweave.io/catalog-item: telegram-send
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Notifications"
+spec:
+  entrypoint: send
+  templates:
+    - name: send
+      inputs:
+        parameters:
+          # Target chat: a numeric chat ID or an @channelusername.
+          - name: chat-id
+          # The message text to send.
+          - name: text
+          # Name/key of the Kubernetes Secret in the run namespace holding the
+          # Telegram bot token.
+          - name: bot-token-secret-name
+            default: telegram-bot-token
+          - name: bot-token-secret-key
+            default: token
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # curlimages/curl:8.23.0
+        image: curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a text containing quotes or shell metacharacters is safe. The Telegram
+        # Bot API accepts form-encoded params, and --data-urlencode escapes them, so
+        # no jq / JSON assembly is needed. The bot token is expanded only as a single
+        # URL argument (never re-parsed by the shell).
+        args:
+          - |
+            set -eu
+            curl -sSf -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${CHAT_ID}" \
+              --data-urlencode "text=${TEXT}"
+        env:
+          - name: CHAT_ID
+            value: "{{inputs.parameters.chat-id}}"
+          - name: TEXT
+            value: "{{inputs.parameters.text}}"
+          - name: BOT_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.bot-token-secret-name}}"
+                key: "{{inputs.parameters.bot-token-secret-key}}"

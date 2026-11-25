@@ -1,0 +1,57 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: node-script
+  labels:
+    dagweave.io/catalog-item: node-script
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "CI/CD"
+spec:
+  entrypoint: run
+  templates:
+    - name: run
+      inputs:
+        parameters:
+          - name: script
+          - name: work-dir
+            default: "."
+          - name: npm-packages
+            default: ""
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/node:latest-dev
+        image: cgr.dev/chainguard/node@sha256:15c7b9f31bfbc87b78dca7adf6e8b518d7270ac425f8a346ed0e0be09fc60c53
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            export HOME=/tmp
+            if [ -n "${NPM_PACKAGES}" ]; then
+              npm install --silent --no-audit --no-fund --prefix /tmp/npm ${NPM_PACKAGES}
+              export NODE_PATH=/tmp/npm/node_modules
+            fi
+            printf '%s\n' "${SCRIPT}" > /tmp/script.js
+            cd "${WORK_DIR}"
+            node /tmp/script.js
+        env:
+          - name: SCRIPT
+            value: "{{inputs.parameters.script}}"
+          - name: WORK_DIR
+            value: "{{inputs.parameters.work-dir}}"
+          - name: NPM_PACKAGES
+            value: "{{inputs.parameters.npm-packages}}"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 1Gi
+        securityContext:
+          runAsUser: 0

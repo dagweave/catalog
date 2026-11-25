@@ -1,0 +1,12 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs velero-backup with these.
+# Stays smoke: Velero is not installed in the harness cluster, and the pod's default service
+# account cannot create Backups, so the create is rejected.
+tier: smoke
+parameters:
+  namespaces: ""
+  ttl: "720h0m0s"
+  storage-location: ""
+  velero-namespace: "velero"
+  name-prefix: "backup"
+  timeout-seconds: "20"

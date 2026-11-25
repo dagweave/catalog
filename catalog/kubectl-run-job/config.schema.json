@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-run-job/config.schema.json",
+  "title": "Run a one-off Kubernetes Job",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "image"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Name for the Job. It must not already exist in the namespace.",
+      "examples": ["reindex-2026-10"],
+      "minLength": 1
+    },
+    "image": {
+      "type": "string",
+      "title": "Image",
+      "description": "Container image the Job runs.",
+      "examples": ["postgres:18-alpine"],
+      "minLength": 1
+    },
+    "command": {
+      "type": "string",
+      "title": "Command",
+      "description": "Shell command to run in the image, which needs sh. Leave blank to run the image's own entrypoint.",
+      "examples": ["pg_isready -h db.default.svc"],
+      "default": ""
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "Namespace the resource lives in.",
+      "examples": ["default"],
+      "default": "default"
+    },
+    "service-account": {
+      "type": "string",
+      "title": "Service account",
+      "description": "Service account the Job runs as. Leave blank for the namespace default.",
+      "default": ""
+    },
+    "timeout-seconds": {
+      "type": "string",
+      "title": "Timeout seconds",
+      "description": "Seconds to wait for the Job to finish before failing the step.",
+      "default": "600"
+    },
+    "cleanup": {
+      "type": "string",
+      "title": "Cleanup",
+      "description": "Set to \"true\" to delete the Job once its log has been shown.",
+      "enum": ["true", "false"],
+      "default": "true"
+    }
+  }
+}

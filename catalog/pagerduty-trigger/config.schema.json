@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/pagerduty-trigger/config.schema.json",
+  "title": "Trigger a PagerDuty alert",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "source"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "title": "Summary",
+      "description": "Human-readable summary of the alert (the incident title)."
+    },
+    "severity": {
+      "type": "string",
+      "title": "Severity",
+      "description": "Perceived severity of the alert.",
+      "enum": ["critical", "error", "warning", "info"],
+      "default": "critical"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source",
+      "description": "The affected system, component or service the alert originates from.",
+      "examples": ["checkout-api", "prod-cluster"]
+    },
+    "routing-key-secret-name": {
+      "type": "string",
+      "title": "Routing key secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace holding the Events API v2 integration routing key.",
+      "default": "pagerduty-routing-key"
+    },
+    "routing-key-secret-key": {
+      "type": "string",
+      "title": "Routing key secret key",
+      "description": "Key within the Secret that holds the routing key.",
+      "default": "routing-key"
+    }
+  }
+}

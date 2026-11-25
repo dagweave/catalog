@@ -1,0 +1,7 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs data-quality-check with these params.
+tier: full
+parameters:
+  dataset-path: "/etc/hostname"
+  min-rows: "0"
+  max-null-fraction: "1.0"

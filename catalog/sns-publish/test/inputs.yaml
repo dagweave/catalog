@@ -1,0 +1,11 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs sns-publish with these.
+# Stays smoke: needs real AWS credentials and a real topic. The placeholder key gets a
+# deterministic rejection from SNS.
+tier: smoke
+parameters:
+  topic-arn: "arn:aws:sns:us-east-1:000000000000:catalog-verify"
+  message: "hello from the dagweave catalog test harness"
+  subject: ""
+  message-group-id: ""
+  region: "us-east-1"

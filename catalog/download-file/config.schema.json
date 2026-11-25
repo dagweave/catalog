@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/download-file/config.schema.json",
+  "title": "Download a file",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url"],
+  "properties": {
+    "url": {
+      "type": "string",
+      "title": "URL",
+      "description": "Absolute URL of the file to download. Redirects are followed.",
+      "examples": ["https://example.com/data.csv"]
+    },
+    "dest-path": {
+      "type": "string",
+      "title": "Destination path",
+      "description": "Filesystem path to write the downloaded file to.",
+      "default": "/tmp/download"
+    },
+    "token-secret-name": {
+      "type": "string",
+      "title": "Token secret name",
+      "description": "Name of the Kubernetes Secret holding an optional bearer token. If the Secret is absent the Authorization header is omitted.",
+      "default": "download-token"
+    },
+    "token-secret-key": {
+      "type": "string",
+      "title": "Token secret key",
+      "description": "Key within the Secret that holds the bearer token.",
+      "default": "token"
+    }
+  }
+}

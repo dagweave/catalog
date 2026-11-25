@@ -1,0 +1,7 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs manual-approval with these params.
+# Stays smoke by construction: Argo reports a workflow parked on a Suspend node as Running, so
+# full.phase cannot express this item's success. The harness scores it SUSPEND-OK instead.
+tier: smoke
+parameters:
+  message: "Catalog verify smoke run. Resume this node to continue."

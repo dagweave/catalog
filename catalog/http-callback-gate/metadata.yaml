@@ -1,0 +1,20 @@
+id: http-callback-gate
+title: Wait for an external HTTP callback
+description: >-
+  Pause the workflow at an Argo suspend node until an external system resumes it over the
+  Argo Server resume API.
+category: Approval
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.0
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# This item is an Argo suspend node. No container runs, so it pulls no images.
+imageRefs: []
+
+changelog:
+  - version: 1.0.0
+    date: 2026-07-16
+    notes: Initial release.

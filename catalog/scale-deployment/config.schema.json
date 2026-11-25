@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/scale-deployment/config.schema.json",
+  "title": "Scale deployment",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "replicas"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Deployment name",
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "default": "default"
+    },
+    "replicas": {
+      "type": "string",
+      "title": "Replicas",
+      "description": "Target replica count.",
+      "default": "1"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs discord-post with these params.
+# Stays smoke: posting needs a real Discord webhook URL, which the placeholder secret is not.
+tier: smoke
+parameters:
+  content: "catalog verify smoke run"

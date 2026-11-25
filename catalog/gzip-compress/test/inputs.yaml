@@ -1,0 +1,6 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs gzip-compress with these params.
+tier: full
+parameters:
+  source-path: "/etc/hostname"
+  dest-path: "/tmp/out.gz"

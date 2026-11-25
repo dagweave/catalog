@@ -1,0 +1,27 @@
+id: git-checkout
+title: Check out a git repository
+description: >-
+  Clone a git repository and check out a branch, tag, or commit into a path.
+  Credentials (username/password, e.g. a personal access token) are read from a
+  Kubernetes Secret; leave them blank for a public repo.
+category: Git
+
+version: 1.0.2
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - alpine/git@sha256:ac6c828f15d82775d204d3d75112e1d34af8945da80ccf922713c9891ba68e7a  # alpine/git:2.54.0
+
+changelog:
+  - version: 1.0.2
+    date: 2026-10-19
+    notes: >-
+      Repin alpine/git:2.54.0 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Move alpine/git from 2.45.2 to 2.54.0. Clears all 55 fixable CRITICAL/HIGH;
+      the image now scans clean.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

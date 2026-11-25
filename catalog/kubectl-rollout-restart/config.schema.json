@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-rollout-restart/config.schema.json",
+  "title": "Restart a workload",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "title": "Kind",
+      "description": "Kind of workload to restart.",
+      "enum": ["deployment", "statefulset", "daemonset"],
+      "default": "deployment"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name",
+      "description": "Name of the workload.",
+      "examples": ["checkout-api"],
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "Namespace the resource lives in.",
+      "examples": ["default"],
+      "default": "default"
+    },
+    "wait": {
+      "type": "string",
+      "title": "Wait",
+      "description": "Set to \"true\" to block until the new pods are ready.",
+      "enum": ["true", "false"],
+      "default": "true"
+    },
+    "timeout": {
+      "type": "string",
+      "title": "Timeout",
+      "description": "Longest time to wait for the rollout, such as 300s or 5m.",
+      "default": "300s"
+    }
+  }
+}

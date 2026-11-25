@@ -1,0 +1,54 @@
+id: bigquery-query
+title: Run a BigQuery query
+description: >-
+  Run a Standard SQL query against BigQuery with the bq CLI, using a GCP
+  service-account key read from a Kubernetes Secret.
+category: Databases
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.4
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - google/cloud-sdk@sha256:b38f2881552c3054d140c8eeb4ad88bdc0eb4deeeb38507c5dac1403adc3ee64  # google/cloud-sdk:slim
+
+changelog:
+  - version: 1.0.4
+    date: 2026-08-20
+    notes: >-
+      Repin google/cloud-sdk:slim onto 581.0.0-slim, the digest :slim now heads
+      at. gcloud goes 580.0.0 to 581.0.0 on the same Dockerfile: Entrypoint, Cmd,
+      User and WorkingDir match across both digests and the only layers that
+      differ are the ones carrying the version argument. The four util-linux
+      advisories the old pin went red on, CVE-2026-53612 through CVE-2026-53615,
+      are gone with Debian's 2.41.5-0+deb13u1, so the OS baseline record is
+      deleted rather than rewritten. The eleven vendored advisories are the same
+      eleven on both digests and keep their record.
+  - version: 1.0.3
+    date: 2026-08-11
+    notes: >-
+      Repin google/cloud-sdk:slim on the current digest, which is also the newest
+      580.0.0-slim. gcloud goes 579.0.0 to 580.0.0 and bq stays at 2.1.36. The
+      last fixable OS-package HIGH, linux-libc-dev CVE-2026-64561, is gone with
+      the newer Debian trixie base, so the OS baseline record is deleted rather
+      than rewritten. The three cryptography advisories in the bundled Python are
+      unmoved and keep their record.
+  - version: 1.0.2
+    date: 2026-08-11
+    notes: >-
+      Repin google/cloud-sdk:slim on the current digest. Same tag, newer build.
+      Fixable OS-package HIGH drops from 21 to 1: the libexpat1 and linux-libc-dev
+      updates have landed, one newer linux-libc-dev has not. gcloud goes 578.0.0
+      to 579.0.0 and bq stays at 2.1.36.
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Repin google/cloud-sdk:slim on the current digest. Same tag, newer build.
+      Fixable CRITICAL/HIGH drops from 37 to 18.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

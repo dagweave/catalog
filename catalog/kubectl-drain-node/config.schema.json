@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-drain-node/config.schema.json",
+  "title": "Drain a node",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["node"],
+  "properties": {
+    "node": {
+      "type": "string",
+      "title": "Node",
+      "description": "Name of the node to drain.",
+      "examples": ["ip-10-0-3-17.eu-west-1.compute.internal"],
+      "minLength": 1
+    },
+    "ignore-daemonsets": {
+      "type": "string",
+      "title": "Ignore daemonsets",
+      "description": "Set to \"true\" to leave DaemonSet pods in place, which drain refuses to do otherwise.",
+      "enum": ["true", "false"],
+      "default": "true"
+    },
+    "delete-emptydir-data": {
+      "type": "string",
+      "title": "Delete emptydir data",
+      "description": "Set to \"true\" to evict pods that keep data in an emptyDir volume, losing that data.",
+      "enum": ["true", "false"],
+      "default": "false"
+    },
+    "timeout": {
+      "type": "string",
+      "title": "Timeout",
+      "description": "Longest time to wait for the pods to leave, such as 300s or 5m.",
+      "default": "300s"
+    }
+  }
+}

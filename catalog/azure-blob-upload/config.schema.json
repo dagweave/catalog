@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/azure-blob-upload/config.schema.json",
+  "title": "Upload a file to Azure Blob Storage",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["account", "container", "blob", "source-path"],
+  "properties": {
+    "account": {
+      "type": "string",
+      "title": "Storage account",
+      "description": "Azure storage account name.",
+      "examples": ["mystorageacct"]
+    },
+    "container": {
+      "type": "string",
+      "title": "Container",
+      "description": "Target blob container within the account.",
+      "examples": ["uploads"]
+    },
+    "blob": {
+      "type": "string",
+      "title": "Blob name",
+      "description": "Destination blob name within the container.",
+      "examples": ["reports/2026/summary.csv"]
+    },
+    "source-path": {
+      "type": "string",
+      "title": "Source path",
+      "description": "Local path of the file to upload."
+    },
+    "azure-secret-name": {
+      "type": "string",
+      "title": "Azure secret name",
+      "description": "Name of the Kubernetes Secret holding the storage account key.",
+      "default": "azure-storage-credentials"
+    },
+    "azure-secret-key": {
+      "type": "string",
+      "title": "Azure secret key",
+      "description": "Key within the Secret that holds the storage account key.",
+      "default": "account-key"
+    }
+  }
+}

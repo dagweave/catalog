@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/jira-create-issue/config.schema.json",
+  "title": "Create a Jira issue",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["base-url", "project-key", "summary"],
+  "properties": {
+    "base-url": {
+      "type": "string",
+      "title": "Base url",
+      "description": "Address of your Jira Cloud site.",
+      "examples": ["https://acme.atlassian.net"],
+      "minLength": 1
+    },
+    "project-key": {
+      "type": "string",
+      "title": "Project key",
+      "description": "Key of the project to create the issue in.",
+      "examples": ["OPS"],
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary",
+      "description": "Issue title.",
+      "examples": ["Nightly backup failed"],
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "title": "Description",
+      "description": "Issue body as plain text. Leave blank for none.",
+      "default": ""
+    },
+    "issue-type": {
+      "type": "string",
+      "title": "Issue type",
+      "description": "Name of the issue type, as the project spells it.",
+      "examples": ["Bug", "Task"],
+      "default": "Task"
+    },
+    "labels": {
+      "type": "string",
+      "title": "Labels",
+      "description": "Comma-separated labels.",
+      "examples": ["ci,backup"],
+      "default": ""
+    },
+    "jira-secret-name": {
+      "type": "string",
+      "title": "Jira secret name",
+      "description": "Name of the Kubernetes Secret that holds the Jira login.",
+      "default": "jira-credentials"
+    },
+    "jira-email-key": {
+      "type": "string",
+      "title": "Jira email key",
+      "description": "Key in that Secret that holds the account email.",
+      "default": "email"
+    },
+    "jira-token-key": {
+      "type": "string",
+      "title": "Jira token key",
+      "description": "Key in that Secret that holds the API token.",
+      "default": "api-token"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+id: mongodb-query
+title: Run a MongoDB find
+description: >-
+  Run a find() query against a MongoDB collection with mongosh, using a connection
+  URI (with credentials) read from a Kubernetes Secret.
+category: Databases
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.2
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - mongo@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4  # mongo:7
+
+changelog:
+  - version: 1.0.2
+    date: 2026-10-19
+    notes: >-
+      Repin mongo:7 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Repin mongo:7 on the current digest. Same tag, newer build, and the
+      fixable CVE count does not move: still 192, because upstream has not
+      shipped the fixes. Worth doing anyway so the pin is not a year behind
+      the tag.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

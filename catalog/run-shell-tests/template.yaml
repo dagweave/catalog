@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: run-shell-tests
+  labels:
+    dagweave.io/catalog-item: run-shell-tests
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-category: "CI/CD"
+spec:
+  entrypoint: test
+  templates:
+    - name: test
+      inputs:
+        parameters:
+          # Directory to run the test command in (the checked-out repo root).
+          - name: work-dir
+            default: "."
+          # The test command to run, e.g. "npm ci && npm test". Runs on Node 24
+          # (node:24-alpine); swap the image for a different toolchain if needed.
+          - name: test-command
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # node:26-alpine is a general toolchain image. The item runs whatever test
+        # command it is given, in any language.
+        image: node@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94
+        command: [sh, -c]
+        # The work-dir and test-command are passed as env vars (below), never
+        # interpolated from Argo into the shell, so they carry no injection risk. Running the
+        # test command as shell is what this item is for, so it runs as
+        # `sh -c "$TEST_COMMAND"` inside the work dir.
+        args:
+          - |
+            set -eu
+            cd "$WORK_DIR"
+            sh -c "$TEST_COMMAND"
+        env:
+          - name: WORK_DIR
+            value: "{{inputs.parameters.work-dir}}"
+          - name: TEST_COMMAND
+            value: "{{inputs.parameters.test-command}}"

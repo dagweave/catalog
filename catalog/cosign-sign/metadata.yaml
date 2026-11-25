@@ -1,0 +1,18 @@
+id: cosign-sign
+title: Sign a container image
+description: >-
+  Sign a container image in its registry with a cosign key pair, so that anyone with
+  the public key can check it came from you. The private key and its password come
+  from a Kubernetes Secret.
+category: CI/CD
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - cgr.dev/chainguard/cosign@sha256:35b607c4eba6e914b3b8b80f5f8a63ce2eccd48617717d5edd572dd62f0cdf66  # cgr.dev/chainguard/cosign:latest
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

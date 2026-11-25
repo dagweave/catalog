@@ -1,0 +1,7 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs git-clone with these params.
+tier: full
+parameters:
+  repo-url: "https://github.com/octocat/Hello-World.git"
+  ref: "master"
+  depth: "1"

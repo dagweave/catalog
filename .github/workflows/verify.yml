@@ -1,0 +1,64 @@
+name: verify
+
+# Runs the items a change touches on a throwaway Argo Workflows in k3d, with
+# hack/verify-catalog.sh. It uses pull_request, not pull_request_target, so a pull
+# request from a fork runs with a read-only token and no secrets. An item that calls an
+# outside service with no credentials ends as EXPECTED-FAIL, which passes. BROKEN and
+# ASSERT-FAIL fail the job.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ARGO_VERSION: v4.1.6
+  K3D_VERSION: v5.9.0
+  # k3d's default k3s is too old for the Argo v4 CRDs.
+  K3S_IMAGE: rancher/k3s:v1.36.6-k3s1
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Changed items
+        id: items
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # The first push to a new branch has no before commit, so it runs every item.
+          if [[ $BASE =~ ^0+$ ]]; then items=$(find catalog -mindepth 1 -maxdepth 1 -type d -printf '%f ')
+          else items=$(hack/changed-items.sh "$BASE" | tr '\n' ' '); fi
+          echo "items=$items" >> "$GITHUB_OUTPUT"
+          echo "Items to run: ${items:-none}"
+
+      - name: Argo Workflows on k3d
+        if: steps.items.outputs.items != ''
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/k3d-io/k3d/$K3D_VERSION/install.sh" | TAG="$K3D_VERSION" bash
+          k3d cluster create verify --image "$K3S_IMAGE" --wait --timeout 300s
+          kubectl create namespace argo
+          kubectl apply -n argo --server-side \
+            -f "https://github.com/argoproj/argo-workflows/releases/download/$ARGO_VERSION/quick-start-minimal.yaml"
+          kubectl -n argo rollout status deploy/workflow-controller --timeout=300s
+
+      - name: Run the items
+        if: steps.items.outputs.items != ''
+        env:
+          ITEMS: ${{ steps.items.outputs.items }}
+        run: |
+          # ITEMS is a space-separated list that changed-items.sh has already checked.
+          # shellcheck disable=SC2086
+          ./hack/verify-catalog.sh $ITEMS

@@ -1,0 +1,8 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs python-script with these.
+# Prints a line and exits 0, so the run reaches Succeeded with no outside service.
+tier: full
+parameters:
+  script: "import sys\nprint(\"hello from python\", sys.version_info.major)"
+  work-dir: "."
+  pip-packages: ""

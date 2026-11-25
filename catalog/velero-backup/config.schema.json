@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/velero-backup/config.schema.json",
+  "title": "Back up a cluster with Velero",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "namespaces": {
+      "type": "string",
+      "title": "Namespaces",
+      "description": "Comma-separated namespaces to back up. Leave blank to back up all of them.",
+      "examples": ["checkout,payments"],
+      "default": ""
+    },
+    "ttl": {
+      "type": "string",
+      "title": "Ttl",
+      "description": "How long Velero keeps the backup before deleting it.",
+      "default": "720h0m0s"
+    },
+    "storage-location": {
+      "type": "string",
+      "title": "Storage location",
+      "description": "Name of the Velero backup storage location. Leave blank for the default one.",
+      "default": ""
+    },
+    "velero-namespace": {
+      "type": "string",
+      "title": "Velero namespace",
+      "description": "Namespace Velero is installed in.",
+      "default": "velero"
+    },
+    "name-prefix": {
+      "type": "string",
+      "title": "Name prefix",
+      "description": "Prefix for the backup name. Kubernetes adds a random suffix.",
+      "default": "backup"
+    },
+    "timeout-seconds": {
+      "type": "string",
+      "title": "Timeout seconds",
+      "description": "Seconds to wait for the backup to finish before failing the step.",
+      "default": "1800"
+    }
+  }
+}

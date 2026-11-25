@@ -1,0 +1,8 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs slack-post-message with these.
+# The placeholder bot token gets an `invalid_auth` body back, which curl still exits 0 on,
+# so the run reaches Succeeded without real credentials; a broken template does not.
+tier: full
+parameters:
+  channel: "#dagweave-catalog-test"
+  message: "hello from the dagweave catalog test harness"

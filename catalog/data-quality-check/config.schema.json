@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/data-quality-check/config.schema.json",
+  "title": "Run data-quality assertions on a dataset",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset-path"],
+  "properties": {
+    "dataset-path": {
+      "type": "string",
+      "title": "Dataset path",
+      "description": "Path to a CSV dataset (with a header row) to run assertions on.",
+      "examples": ["/data/export.csv"]
+    },
+    "max-null-fraction": {
+      "type": "string",
+      "title": "Max null fraction",
+      "description": "Maximum allowed fraction of empty cells per column (0.0-1.0).",
+      "default": "1.0",
+      "examples": ["0.05"]
+    },
+    "min-rows": {
+      "type": "string",
+      "title": "Minimum rows",
+      "description": "Minimum number of data rows the dataset must contain (0 = no minimum).",
+      "default": "0"
+    }
+  }
+}

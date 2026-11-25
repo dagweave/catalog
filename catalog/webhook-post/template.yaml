@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: webhook-post
+  labels:
+    dagweave.io/catalog-item: webhook-post
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "HTTP"
+spec:
+  entrypoint: post
+  templates:
+    - name: post
+      inputs:
+        parameters:
+          # Absolute webhook URL to POST the JSON payload to.
+          - name: url
+          # The raw JSON payload to send as the request body.
+          - name: json-body
+          # Name/key of a Kubernetes Secret holding an Authorization header value
+          # (e.g. "Bearer abc123"). Optional: if the Secret or key is absent the
+          # request goes without an Authorization header.
+          - name: auth-secret-name
+            default: webhook-auth
+          - name: auth-secret-key
+            default: authorization
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # curlimages/curl:8.23.0
+        image: curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a payload containing quotes or shell metacharacters is safe. The
+        # optional Authorization header is appended via positional params so a blank
+        # value never leaks a stray flag into the curl invocation.
+        args:
+          - |
+            set -eu
+            if [ -n "${AUTH_HEADER:-}" ]; then
+              set -- -H "Authorization: ${AUTH_HEADER}"
+            else
+              set --
+            fi
+            curl -sSf -X POST "${URL}" \
+              -H "Content-Type: application/json" \
+              --data-raw "${JSON_BODY}" \
+              "$@"
+        env:
+          - name: URL
+            value: "{{inputs.parameters.url}}"
+          - name: JSON_BODY
+            value: "{{inputs.parameters.json-body}}"
+          - name: AUTH_HEADER
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.auth-secret-name}}"
+                key: "{{inputs.parameters.auth-secret-key}}"
+                optional: true

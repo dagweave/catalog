@@ -1,0 +1,71 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: http-request-curl
+  labels:
+    dagweave.io/catalog-item: http-request-curl
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "HTTP"
+spec:
+  entrypoint: request
+  templates:
+    - name: request
+      inputs:
+        parameters:
+          # HTTP method (GET, POST, PUT, PATCH, DELETE, ...).
+          - name: method
+            default: GET
+          # Absolute request URL.
+          - name: url
+          # Optional request body. Sent with --data-raw when non-empty.
+          - name: body
+            default: ""
+          # Content-Type header value for the request.
+          - name: content-type
+            default: application/json
+          # Name/key of a Kubernetes Secret holding a bearer token. Optional: if the
+          # Secret or key is absent the request goes without an Authorization header.
+          - name: token-secret-name
+            default: http-bearer-token
+          - name: token-secret-key
+            default: token
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # curlimages/curl:8.23.0
+        image: curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a URL or body containing quotes or shell metacharacters is safe. The
+        # optional bearer token and body are appended via positional params so a
+        # blank value never leaks a stray flag into the curl invocation.
+        args:
+          - |
+            set -eu
+            if [ -n "${BEARER_TOKEN:-}" ]; then
+              set -- -H "Authorization: Bearer ${BEARER_TOKEN}"
+            else
+              set --
+            fi
+            if [ -n "${BODY}" ]; then
+              set -- "$@" --data-raw "${BODY}"
+            fi
+            curl -sSf -X "${METHOD}" "${URL}" \
+              -H "Content-Type: ${CONTENT_TYPE}" \
+              "$@"
+        env:
+          - name: METHOD
+            value: "{{inputs.parameters.method}}"
+          - name: URL
+            value: "{{inputs.parameters.url}}"
+          - name: BODY
+            value: "{{inputs.parameters.body}}"
+          - name: CONTENT_TYPE
+            value: "{{inputs.parameters.content-type}}"
+          - name: BEARER_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.token-secret-name}}"
+                key: "{{inputs.parameters.token-secret-key}}"
+                optional: true

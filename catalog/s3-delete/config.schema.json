@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/s3-delete/config.schema.json",
+  "title": "Delete S3 objects",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bucket", "key"],
+  "properties": {
+    "bucket": {
+      "type": "string",
+      "title": "Bucket",
+      "description": "S3 bucket, without the s3:// prefix.",
+      "examples": ["acme-db-backups"],
+      "minLength": 1
+    },
+    "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "Object key, or the prefix to clear when recursive is \"true\".",
+      "examples": ["checkout/2026-09/"],
+      "minLength": 1
+    },
+    "recursive": {
+      "type": "string",
+      "title": "Recursive",
+      "description": "Set to \"true\" to delete everything under the key as a prefix.",
+      "enum": ["true", "false"],
+      "default": "false"
+    },
+    "region": {
+      "type": "string",
+      "title": "Region",
+      "description": "AWS region of the resource.",
+      "default": "us-east-1"
+    },
+    "aws-secret-name": {
+      "type": "string",
+      "title": "Aws secret name",
+      "description": "Name of the Kubernetes Secret that holds the AWS credentials.",
+      "default": "aws-credentials"
+    },
+    "aws-access-key-id-key": {
+      "type": "string",
+      "title": "Aws access key id key",
+      "description": "Key in that Secret that holds the access key id.",
+      "default": "access-key-id"
+    },
+    "aws-secret-access-key-key": {
+      "type": "string",
+      "title": "Aws secret access key key",
+      "description": "Key in that Secret that holds the secret access key.",
+      "default": "secret-access-key"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs wait-for-rollout with these params.
+# Stays smoke: the workflow pod's default ServiceAccount has no Deployment access in the Argo
+# quick-start install, so the rollout status read is RBAC-denied.
+# The short timeout keeps the item well inside the harness per-item cap.
+tier: smoke
+parameters:
+  kind: "deployment"
+  name: "catalog-verify-absent"
+  namespace: "default"
+  timeout: "20s"

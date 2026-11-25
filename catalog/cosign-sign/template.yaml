@@ -1,0 +1,75 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: cosign-sign
+  labels:
+    dagweave.io/catalog-item: cosign-sign
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "CI/CD"
+spec:
+  entrypoint: sign
+  volumes:
+    - name: docker-config
+      secret:
+        secretName: "{{inputs.parameters.docker-config-secret-name}}"
+        optional: true
+        items:
+          - key: "{{inputs.parameters.docker-config-secret-key}}"
+            path: config.json
+  templates:
+    - name: sign
+      inputs:
+        parameters:
+          - name: image
+          - name: key-secret-name
+            default: "cosign-key"
+          - name: private-key-key
+            default: "cosign.key"
+          - name: password-key
+            default: "cosign.password"
+          - name: docker-config-secret-name
+            default: "docker-config"
+          - name: docker-config-secret-key
+            default: ".dockerconfigjson"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/cosign:latest
+        image: cgr.dev/chainguard/cosign@sha256:35b607c4eba6e914b3b8b80f5f8a63ce2eccd48617717d5edd572dd62f0cdf66
+        command: [cosign]
+        args:
+          - sign
+          - --yes
+          - --key
+          - env://COSIGN_PRIVATE_KEY
+          - "{{inputs.parameters.image}}"
+        env:
+          - name: COSIGN_PRIVATE_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.key-secret-name}}"
+                key: "{{inputs.parameters.private-key-key}}"
+          - name: COSIGN_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.key-secret-name}}"
+                key: "{{inputs.parameters.password-key}}"
+                optional: true
+          - name: DOCKER_CONFIG
+            value: /docker-config
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+          - name: docker-config
+            mountPath: /docker-config
+            readOnly: true

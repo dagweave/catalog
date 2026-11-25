@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/sqs-send-message/config.schema.json",
+  "title": "Send an SQS message",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["queue-url", "message-body"],
+  "properties": {
+    "queue-url": {
+      "type": "string",
+      "title": "Queue url",
+      "description": "URL of the queue.",
+      "examples": ["https://sqs.us-east-1.amazonaws.com/123456789012/orders"],
+      "minLength": 1
+    },
+    "message-body": {
+      "type": "string",
+      "title": "Message body",
+      "description": "Body of the message.",
+      "examples": ["{\"order\": 1042}"],
+      "minLength": 1
+    },
+    "message-group-id": {
+      "type": "string",
+      "title": "Message group id",
+      "description": "Message group id. Required by FIFO queues, leave blank for standard ones.",
+      "default": ""
+    },
+    "message-deduplication-id": {
+      "type": "string",
+      "title": "Message deduplication id",
+      "description": "Deduplication id for a FIFO queue. Leave blank to use content-based deduplication.",
+      "default": ""
+    },
+    "region": {
+      "type": "string",
+      "title": "Region",
+      "description": "AWS region of the resource.",
+      "default": "us-east-1"
+    },
+    "aws-secret-name": {
+      "type": "string",
+      "title": "Aws secret name",
+      "description": "Name of the Kubernetes Secret that holds the AWS credentials.",
+      "default": "aws-credentials"
+    },
+    "aws-access-key-id-key": {
+      "type": "string",
+      "title": "Aws access key id key",
+      "description": "Key in that Secret that holds the access key id.",
+      "default": "access-key-id"
+    },
+    "aws-secret-access-key-key": {
+      "type": "string",
+      "title": "Aws secret access key key",
+      "description": "Key in that Secret that holds the secret access key.",
+      "default": "secret-access-key"
+    }
+  }
+}

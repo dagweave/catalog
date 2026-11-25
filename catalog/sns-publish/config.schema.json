@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/sns-publish/config.schema.json",
+  "title": "Publish to an SNS topic",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topic-arn", "message"],
+  "properties": {
+    "topic-arn": {
+      "type": "string",
+      "title": "Topic arn",
+      "description": "ARN of the topic.",
+      "examples": ["arn:aws:sns:us-east-1:123456789012:deploys"],
+      "minLength": 1
+    },
+    "message": {
+      "type": "string",
+      "title": "Message",
+      "description": "Text of the message.",
+      "examples": ["checkout-api 1.42.0 is live"],
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string",
+      "title": "Subject",
+      "description": "Subject line, used by email subscribers. Leave blank for none.",
+      "default": ""
+    },
+    "message-group-id": {
+      "type": "string",
+      "title": "Message group id",
+      "description": "Message group id. Required by FIFO topics, leave blank for standard ones.",
+      "default": ""
+    },
+    "region": {
+      "type": "string",
+      "title": "Region",
+      "description": "AWS region of the resource.",
+      "default": "us-east-1"
+    },
+    "aws-secret-name": {
+      "type": "string",
+      "title": "Aws secret name",
+      "description": "Name of the Kubernetes Secret that holds the AWS credentials.",
+      "default": "aws-credentials"
+    },
+    "aws-access-key-id-key": {
+      "type": "string",
+      "title": "Aws access key id key",
+      "description": "Key in that Secret that holds the access key id.",
+      "default": "access-key-id"
+    },
+    "aws-secret-access-key-key": {
+      "type": "string",
+      "title": "Aws secret access key key",
+      "description": "Key in that Secret that holds the secret access key.",
+      "default": "secret-access-key"
+    }
+  }
+}

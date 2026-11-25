@@ -1,0 +1,8 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs gcs-upload with these params.
+# Stays smoke: gsutil needs a real GCP service-account key, so the placeholder fails activation.
+tier: smoke
+parameters:
+  bucket: "dagweave-catalog-verify"
+  object: "verify.txt"
+  source-path: "/tmp/verify.txt"

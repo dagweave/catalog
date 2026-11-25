@@ -1,0 +1,66 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: cosign-verify
+  labels:
+    dagweave.io/catalog-item: cosign-verify
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "CI/CD"
+spec:
+  entrypoint: verify
+  volumes:
+    - name: docker-config
+      secret:
+        secretName: "{{inputs.parameters.docker-config-secret-name}}"
+        optional: true
+        items:
+          - key: "{{inputs.parameters.docker-config-secret-key}}"
+            path: config.json
+  templates:
+    - name: verify
+      inputs:
+        parameters:
+          - name: image
+          - name: public-key-secret-name
+            default: "cosign-public-key"
+          - name: public-key-key
+            default: "cosign.pub"
+          - name: docker-config-secret-name
+            default: "docker-config"
+          - name: docker-config-secret-key
+            default: ".dockerconfigjson"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/cosign:latest
+        image: cgr.dev/chainguard/cosign@sha256:35b607c4eba6e914b3b8b80f5f8a63ce2eccd48617717d5edd572dd62f0cdf66
+        command: [cosign]
+        args:
+          - verify
+          - --key
+          - env://COSIGN_PUBLIC_KEY
+          - "{{inputs.parameters.image}}"
+        env:
+          - name: COSIGN_PUBLIC_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.public-key-secret-name}}"
+                key: "{{inputs.parameters.public-key-key}}"
+          - name: DOCKER_CONFIG
+            value: /docker-config
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        volumeMounts:
+          - name: docker-config
+            mountPath: /docker-config
+            readOnly: true

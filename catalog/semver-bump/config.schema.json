@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/semver-bump/config.schema.json",
+  "title": "Bump a semantic version",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["current-version"],
+  "properties": {
+    "current-version": {
+      "type": "string",
+      "title": "Current version",
+      "description": "The current version to bump from.",
+      "examples": ["1.4.2", "v1.4.2"]
+    },
+    "bump": {
+      "type": "string",
+      "title": "Bump type",
+      "description": "Which part of the version to increment.",
+      "enum": ["major", "minor", "patch"],
+      "default": "patch"
+    }
+  }
+}

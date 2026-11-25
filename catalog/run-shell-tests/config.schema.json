@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/run-shell-tests/config.schema.json",
+  "title": "Run a test command",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["test-command"],
+  "properties": {
+    "work-dir": {
+      "type": "string",
+      "title": "Working directory",
+      "description": "Directory to run the test command in (the checked-out repo root).",
+      "default": "."
+    },
+    "test-command": {
+      "type": "string",
+      "title": "Test command",
+      "description": "The test command to run. Runs on Node 24 (node:24-alpine).",
+      "examples": ["npm ci && npm test", "pytest -q"]
+    }
+  }
+}

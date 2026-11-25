@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/telegram-send/config.schema.json",
+  "title": "Send a Telegram message",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chat-id", "text"],
+  "properties": {
+    "chat-id": {
+      "type": "string",
+      "title": "Chat ID",
+      "description": "Target chat: a numeric chat ID or an @channelusername.",
+      "examples": ["123456789", "@my_channel"]
+    },
+    "text": {
+      "type": "string",
+      "title": "Text",
+      "description": "The message text to send."
+    },
+    "bot-token-secret-name": {
+      "type": "string",
+      "title": "Bot token secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace holding the Telegram bot token.",
+      "default": "telegram-bot-token"
+    },
+    "bot-token-secret-key": {
+      "type": "string",
+      "title": "Bot token secret key",
+      "description": "Key within the Secret that holds the bot token.",
+      "default": "token"
+    }
+  }
+}

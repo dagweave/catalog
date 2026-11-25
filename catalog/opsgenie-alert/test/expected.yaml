@@ -1,0 +1,4 @@
+# Outcome assertions for hack/verify-catalog.sh. This item runs at tier: smoke (see inputs.yaml),
+# so the phase below is asserted only once it is raised to full against a live backend.
+full:
+  phase: Succeeded

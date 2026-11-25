@@ -1,0 +1,9 @@
+# Golden params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs kustomize-build with these.
+# Stays smoke: needs a kustomization in the workspace. The empty workspace has none, which is
+# an external failure.
+tier: smoke
+parameters:
+  path: "/work/deploy/overlays/prod"
+  output-path: "/work/rendered.yaml"
+  enable-helm: "false"

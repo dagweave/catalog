@@ -1,0 +1,17 @@
+id: kustomize-build
+title: Render a Kustomize overlay
+description: >-
+  Build a Kustomize directory into plain Kubernetes YAML and save it to a file, ready
+  for kubectl-apply or a policy check.
+category: Kubernetes
+
+version: 1.0.0
+minDagweaveVersion: 0.0.0
+
+imageRefs:
+  - cgr.dev/chainguard/kubectl@sha256:98f9c337808ecf5d5e80b79af4345762a3d8c803ebf8c857d2dddabf885107ba  # cgr.dev/chainguard/kubectl:latest-dev
+
+changelog:
+  - version: 1.0.0
+    date: 2026-10-18
+    notes: Initial release.

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/microsoft-teams-post/config.schema.json",
+  "title": "Post a message to Microsoft Teams",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message"],
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message",
+      "description": "The message text to post to the Teams channel."
+    },
+    "webhook-secret-name": {
+      "type": "string",
+      "title": "Webhook secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace holding the Teams incoming-webhook URL.",
+      "default": "teams-webhook"
+    },
+    "webhook-secret-key": {
+      "type": "string",
+      "title": "Webhook secret key",
+      "description": "Key within the Secret that holds the webhook URL.",
+      "default": "url"
+    }
+  }
+}

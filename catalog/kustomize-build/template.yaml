@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: kustomize-build
+  labels:
+    dagweave.io/catalog-item: kustomize-build
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Kubernetes"
+spec:
+  entrypoint: build
+  templates:
+    - name: build
+      inputs:
+        parameters:
+          - name: path
+          - name: output-path
+            default: "/work/rendered.yaml"
+          - name: enable-helm
+            default: "false"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/kubectl:latest-dev
+        image: cgr.dev/chainguard/kubectl@sha256:98f9c337808ecf5d5e80b79af4345762a3d8c803ebf8c857d2dddabf885107ba
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            set -- kustomize "${KUSTOMIZE_PATH}"
+            if [ "${ENABLE_HELM}" = "true" ]; then set -- "$@" --enable-helm; fi
+            kubectl "$@" > "${OUTPUT_PATH}"
+            echo "wrote $(grep -c '^kind:' "${OUTPUT_PATH}") resources to ${OUTPUT_PATH}"
+        env:
+          - name: KUSTOMIZE_PATH
+            value: "{{inputs.parameters.path}}"
+          - name: OUTPUT_PATH
+            value: "{{inputs.parameters.output-path}}"
+          - name: ENABLE_HELM
+            value: "{{inputs.parameters.enable-helm}}"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        securityContext:
+          runAsUser: 0

@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/kubectl-wait-condition/config.schema.json",
+  "title": "Wait for a Kubernetes condition",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resource"],
+  "properties": {
+    "resource": {
+      "type": "string",
+      "title": "Resource",
+      "description": "What to wait on: kind/name, or just a kind when a label selector picks the objects.",
+      "examples": ["deployment/checkout-api", "pod"],
+      "minLength": 1
+    },
+    "namespace": {
+      "type": "string",
+      "title": "Namespace",
+      "description": "Namespace the resource lives in.",
+      "examples": ["default"],
+      "default": "default"
+    },
+    "condition": {
+      "type": "string",
+      "title": "Condition",
+      "description": "What to wait for, in kubectl wait --for form.",
+      "examples": ["condition=Available", "delete"],
+      "default": "condition=Ready"
+    },
+    "selector": {
+      "type": "string",
+      "title": "Selector",
+      "description": "Label selector that picks the objects when resource is only a kind. Leave blank to wait on one named object.",
+      "examples": ["app=checkout-api"],
+      "default": ""
+    },
+    "timeout": {
+      "type": "string",
+      "title": "Timeout",
+      "description": "Longest time to wait, such as 300s or 5m.",
+      "default": "300s"
+    }
+  }
+}

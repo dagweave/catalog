@@ -1,0 +1,24 @@
+id: dataset-download
+title: Download and unpack a dataset
+description: >-
+  Download a dataset archive from a URL and unpack it (.tar.gz, .tgz, .tar or .zip)
+  into a destination directory, with an optional bearer token read from a Kubernetes
+  Secret. Unlike download-file, this item also extracts the archive so a downstream
+  step sees the unpacked dataset tree.
+category: AI
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.0
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - alpine@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a  # alpine:3.24
+
+changelog:
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

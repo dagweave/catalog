@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/git-tag/config.schema.json",
+  "title": "Git Tag",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo-url", "tag"],
+  "properties": {
+    "repo-url": {
+      "type": "string",
+      "title": "Repository URL",
+      "description": "HTTPS clone URL of the repository.",
+      "minLength": 1
+    },
+    "tag": {
+      "type": "string",
+      "title": "Tag",
+      "description": "Tag name to create and push.",
+      "minLength": 1,
+      "examples": ["v1.2.3"]
+    },
+    "message": {
+      "type": "string",
+      "title": "Tag message",
+      "description": "Annotation message. Defaults to the tag name if blank.",
+      "default": ""
+    },
+    "ref": {
+      "type": "string",
+      "title": "Ref",
+      "description": "Branch, tag, or SHA the new tag should point at.",
+      "default": "main"
+    },
+    "author-name": {
+      "type": "string",
+      "title": "Tagger name",
+      "default": "workflow-bot"
+    },
+    "author-email": {
+      "type": "string",
+      "title": "Tagger email",
+      "default": "workflow-bot@dagweave.com"
+    },
+    "secret-name": {
+      "type": "string",
+      "title": "Credentials secret name",
+      "description": "Kubernetes Secret with the git username/password keys.",
+      "default": "git-credentials"
+    },
+    "username-key": {
+      "type": "string",
+      "title": "Username key",
+      "default": "username"
+    },
+    "password-key": {
+      "type": "string",
+      "title": "Password key",
+      "default": "password"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/open-github-pr/config.schema.json",
+  "title": "Open a GitHub pull request",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repo", "head", "title"],
+  "properties": {
+    "repo": {
+      "type": "string",
+      "title": "Repository",
+      "description": "Target repository as owner/name.",
+      "minLength": 1,
+      "examples": ["octocat/hello-world"]
+    },
+    "head": {
+      "type": "string",
+      "title": "Head branch",
+      "description": "The branch that contains the changes (source)."
+    },
+    "base": {
+      "type": "string",
+      "title": "Base branch",
+      "description": "The branch to merge into (target).",
+      "default": "main"
+    },
+    "title": {
+      "type": "string",
+      "title": "PR title",
+      "minLength": 1
+    },
+    "body": {
+      "type": "string",
+      "title": "PR body",
+      "default": ""
+    },
+    "token-secret-name": {
+      "type": "string",
+      "title": "Token secret name",
+      "description": "Kubernetes Secret holding a GitHub token with pull-request write scope.",
+      "default": "github-token"
+    },
+    "token-secret-key": {
+      "type": "string",
+      "title": "Token secret key",
+      "default": "token"
+    }
+  }
+}

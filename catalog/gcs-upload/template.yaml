@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: gcs-upload
+  labels:
+    dagweave.io/catalog-item: gcs-upload
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.4"
+    dagweave.io/catalog-category: "Object storage"
+spec:
+  entrypoint: upload
+  templates:
+    - name: upload
+      inputs:
+        parameters:
+          # Target GCS bucket name (no gs:// prefix).
+          - name: bucket
+          # Destination object name within the bucket.
+          - name: object
+          # Local path of the file to upload.
+          - name: source-path
+          # Name of the Kubernetes Secret holding the GCP service-account JSON key,
+          # plus the key within it.
+          - name: gcp-secret-name
+            default: gcp-credentials
+          - name: gcp-secret-key
+            default: key.json
+      container:
+        # Pinned by digest, so a rebuilt image cannot change a released version.
+        # google/cloud-sdk:slim
+        image: google/cloud-sdk@sha256:b38f2881552c3054d140c8eeb4ad88bdc0eb4deeeb38507c5dac1403adc3ee64
+        command: [sh, -c]
+        # The service-account key arrives as an env var (never interpolated into the
+        # shell), is written to a private temp file, and gcloud activates it before
+        # gsutil runs. Bucket/object/source are passed as env too and referenced
+        # double-quoted, so metacharacters are safe.
+        args:
+          - |
+            set -eu
+            umask 077
+            printf '%s' "${GOOGLE_CREDENTIALS_JSON}" > /tmp/gcp-key.json
+            gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+            gsutil cp "${SOURCE_PATH}" "gs://${GCS_BUCKET}/${GCS_OBJECT}"
+        env:
+          - name: GCS_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: GCS_OBJECT
+            value: "{{inputs.parameters.object}}"
+          - name: SOURCE_PATH
+            value: "{{inputs.parameters.source-path}}"
+          - name: GOOGLE_CREDENTIALS_JSON
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.gcp-secret-name}}"
+                key: "{{inputs.parameters.gcp-secret-key}}"

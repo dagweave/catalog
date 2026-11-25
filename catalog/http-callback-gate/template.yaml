@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: http-callback-gate
+  labels:
+    dagweave.io/catalog-item: http-callback-gate
+  annotations:
+    # Keep in step with version in metadata.yaml.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Approval"
+spec:
+  entrypoint: gate
+  templates:
+    - name: gate
+      inputs:
+        parameters:
+          # Informational message describing what the workflow is waiting for.
+          # Surfaced on the suspended node; it does not affect execution.
+          - name: message
+            default: "Waiting for an external system to resume this node."
+      # A suspend node with no duration blocks indefinitely until an external system
+      # resumes it over the Argo Server HTTP API, e.g.:
+      #   PUT /api/v1/workflows/{namespace}/{name}/resume
+      #   (optionally with a nodeFieldSelector body to target this specific node,
+      #    e.g. {"nodeFieldSelector": "displayName=<step name>"})
+      # equivalently `argo resume <workflow> --node-field-selector displayName=<name>`.
+      # No container runs, and the steps after it wait until the callback arrives.
+      suspend: {}

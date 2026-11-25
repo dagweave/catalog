@@ -1,0 +1,73 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: pg-vacuum-analyze
+  labels:
+    dagweave.io/catalog-item: pg-vacuum-analyze
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Databases"
+spec:
+  entrypoint: vacuum
+  templates:
+    - name: vacuum
+      inputs:
+        parameters:
+          - name: host
+          - name: port
+            default: "5432"
+          - name: database
+          - name: user
+          - name: tables
+            default: ""
+          - name: full
+            default: "false"
+          - name: password-secret-name
+            default: "postgres-password"
+          - name: password-secret-key
+            default: "password"
+      retryStrategy:
+        limit: "2"
+        retryPolicy: OnError
+        backoff:
+          duration: 10s
+          factor: "2"
+          maxDuration: 2m
+      container:
+        # cgr.dev/chainguard/postgres:latest-dev
+        image: cgr.dev/chainguard/postgres@sha256:dfc3fba4527ef4bf91eaf9ee518589447f4f2ca3bea47c914bc50e959b3721cb
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            set -- --analyze --verbose
+            if [ "${FULL}" = "true" ]; then set -- "$@" --full; fi
+            if [ -n "${TABLES}" ]; then
+              IFS=,
+              for t in ${TABLES}; do set -- "$@" --table="${t}"; done
+            fi
+            vacuumdb "$@"
+        env:
+          - name: PGHOST
+            value: "{{inputs.parameters.host}}"
+          - name: PGPORT
+            value: "{{inputs.parameters.port}}"
+          - name: PGDATABASE
+            value: "{{inputs.parameters.database}}"
+          - name: PGUSER
+            value: "{{inputs.parameters.user}}"
+          - name: TABLES
+            value: "{{inputs.parameters.tables}}"
+          - name: FULL
+            value: "{{inputs.parameters.full}}"
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.password-secret-name}}"
+                key: "{{inputs.parameters.password-secret-key}}"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi

@@ -1,0 +1,11 @@
+# Golden smoke params for the catalog verify harness (hack/verify-catalog.sh).
+# The harness submits a Workflow that workflowTemplateRefs open-github-pr with these params.
+# Stays smoke: needs a real GitHub token with pull-request write. The api.github.com host is
+# hardcoded in the template, so the placeholder token does reach it and comes back 401.
+tier: smoke
+parameters:
+  repo: "dagweave/catalog-verify-does-not-exist"
+  head: "catalog-verify"
+  base: "main"
+  title: "catalog verify smoke run"
+  body: "Opened by hack/verify-catalog.sh."

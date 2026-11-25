@@ -1,0 +1,41 @@
+id: rest-poll-until
+title: Poll a URL until a condition holds
+description: >-
+  Repeatedly GET a URL and evaluate a jq boolean filter over the JSON response,
+  succeeding when the condition becomes truthy or failing after a maximum number of
+  attempts. Useful for waiting on an async job or a resource to reach a desired
+  state.
+category: HTTP
+
+# This item's version. Bump it for any change to the template, schema or images.
+version: 1.0.2
+
+# Oldest dagweave release that can read this item.
+minDagweaveVersion: 0.0.0
+
+# Images the template.yaml pulls at run time, pinned by digest. This item uses a
+# public base image and needs no custom build, so there is no Dockerfile here.
+imageRefs:
+  - badouralix/curl-jq@sha256:38362e9b8ef4bd09a88c0db07941e61e0bf0f7240e9f36a3ff2c31ad75546be2  # badouralix/curl-jq:ubuntu
+
+changelog:
+  - version: 1.0.2
+    date: 2026-09-12
+    notes: >-
+      Move to badouralix/curl-jq:ubuntu. The Alpine build this pinned carries two
+      jq advisories on the path this item takes, and its publisher has not rebuilt
+      it since 1 July. The ubuntu tag has neither, and fixable CRITICAL/HIGH drops
+      from 4 to 2. It is Ubuntu 24.04 rather than Alpine, so sh is dash rather than
+      busybox ash, curl goes back from 8.21.0 to 8.5.0 and jq from 1.8.1 to 1.7.1.
+      A jq-condition that needs something new in jq 1.8 stops working. Still runs
+      as root.
+  - version: 1.0.1
+    date: 2026-08-02
+    notes: >-
+      Swap the abandoned dwdraju/alpine-curl-jq, last built 2025-02-21, for
+      badouralix/curl-jq, which is still being rebuilt. Fixable CRITICAL/HIGH
+      drops from 19 to 1. Same Alpine base, same root user, same /bin/sh default
+      command; curl goes 8.12.1 to 8.21.0 and jq 1.7.1 to 1.8.1.
+  - version: 1.0.0
+    date: 2026-07-17
+    notes: Initial release.

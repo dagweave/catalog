@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/dagweave/catalog/catalog/docker-build-push/config.schema.json",
+  "title": "Build and push a container image",
+  "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "destination"],
+  "properties": {
+    "context": {
+      "type": "string",
+      "title": "Build context",
+      "description": "A directory BuildKit can read, or a git/HTTP URL it can fetch. A git URL carries its branch and subdirectory as a #ref:subdir fragment.",
+      "examples": ["/work", "https://github.com/org/repo.git#main:services/api"]
+    },
+    "dockerfile": {
+      "type": "string",
+      "title": "Dockerfile",
+      "description": "Path to the Dockerfile, relative to the context root.",
+      "default": "Dockerfile"
+    },
+    "destination": {
+      "type": "string",
+      "title": "Destination image",
+      "description": "Fully-qualified destination image reference to push (registry/repo:tag).",
+      "examples": ["ghcr.io/org/app:1.2.3"]
+    },
+    "push": {
+      "type": "string",
+      "title": "Push",
+      "description": "Set to false to build the image and keep it in the builder without pushing it anywhere.",
+      "enum": ["true", "false"],
+      "default": "true"
+    },
+    "docker-config-secret-name": {
+      "type": "string",
+      "title": "Docker config secret name",
+      "description": "Name of the Kubernetes Secret holding the registry Docker config.json.",
+      "default": "docker-config"
+    },
+    "docker-config-secret-key": {
+      "type": "string",
+      "title": "Docker config secret key",
+      "description": "Key within the Secret that holds the Docker config.json.",
+      "default": ".dockerconfigjson"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: open-github-pr
+  labels:
+    dagweave.io/catalog-item: open-github-pr
+  annotations:
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Git"
+spec:
+  entrypoint: open-pr
+  templates:
+    - name: open-pr
+      inputs:
+        parameters:
+          # Target repository as "owner/name".
+          - name: repo
+          # Branch the changes are on (source).
+          - name: head
+          # Branch to merge into (target).
+          - name: base
+            default: main
+          - name: title
+          - name: body
+            default: ""
+          # Secret holding a GitHub token with pull-request write scope.
+          - name: token-secret-name
+            default: github-token
+          - name: token-secret-key
+            default: token
+      container:
+        # curlimages/curl:8.23.0
+        image: curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+        command: [sh, -c]
+        # Values are passed as env vars, never interpolated into the shell, so a
+        # title/body containing quotes or metacharacters is safe. The JSON payload
+        # is assembled with a POSIX escaper (busybox sed) so no jq is needed.
+        args:
+          - |
+            set -eu
+            esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g'; }
+            PAYLOAD=$(printf '{"title":"%s","head":"%s","base":"%s","body":"%s"}' \
+              "$(esc "${PR_TITLE}")" "$(esc "${PR_HEAD}")" "$(esc "${PR_BASE}")" "$(esc "${PR_BODY}")")
+            curl -sSf -X POST "https://api.github.com/repos/${PR_REPO}/pulls" \
+              -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -d "${PAYLOAD}"
+        env:
+          - name: PR_REPO
+            value: "{{inputs.parameters.repo}}"
+          - name: PR_HEAD
+            value: "{{inputs.parameters.head}}"
+          - name: PR_BASE
+            value: "{{inputs.parameters.base}}"
+          - name: PR_TITLE
+            value: "{{inputs.parameters.title}}"
+          - name: PR_BODY
+            value: "{{inputs.parameters.body}}"
+          - name: GITHUB_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.token-secret-name}}"
+                key: "{{inputs.parameters.token-secret-key}}"
