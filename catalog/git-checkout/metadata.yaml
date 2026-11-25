@@ -10,13 +10,13 @@ version: 1.0.2
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - alpine/git@sha256:ac6c828f15d82775d204d3d75112e1d34af8945da80ccf922713c9891ba68e7a  # alpine/git:2.54.0
+  - alpine/git@sha256:29cff25811f790b9f72fc266bf8009a5a911714c0e03c31c47339c50909d9aef  # alpine/git:2.54.1
 
 changelog:
   - version: 1.0.2
     date: 2026-10-19
     notes: >-
-      Repin alpine/git:2.54.0 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Repin alpine/git:2.54.1 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-

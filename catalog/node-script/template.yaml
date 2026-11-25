@@ -27,7 +27,7 @@ spec:
           maxDuration: 2m
       container:
         # cgr.dev/chainguard/node:latest-dev
-        image: cgr.dev/chainguard/node@sha256:15c7b9f31bfbc87b78dca7adf6e8b518d7270ac425f8a346ed0e0be09fc60c53
+        image: cgr.dev/chainguard/node@sha256:b7a730b79774971de805ad0b79f4c12b18249f429e4ab829bff1104535d6370b
         command: [sh, -c]
         args:
           - |

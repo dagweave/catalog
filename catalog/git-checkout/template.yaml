@@ -33,8 +33,8 @@ spec:
             default: password
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
-        # alpine/git:2.54.0
-        image: alpine/git@sha256:ac6c828f15d82775d204d3d75112e1d34af8945da80ccf922713c9891ba68e7a
+        # alpine/git:2.54.1
+        image: alpine/git@sha256:29cff25811f790b9f72fc266bf8009a5a911714c0e03c31c47339c50909d9aef
         command: [sh, -c]
         # Clone a repo at a revision. Credentials (username/password, e.g. a PAT as the password)
         # come from a Secret via env; a blank username means an anonymous clone.

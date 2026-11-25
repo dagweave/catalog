@@ -18,7 +18,7 @@ minDagweaveVersion: 0.0.0
 # this is the one item with a Dockerfile: it does the install at build time. The ref
 # here becomes ghcr.io/dagweave/catalog/sql-to-s3 once that package is public.
 imageRefs:
-  - python@sha256:94d3426f1def7db4a106a232ac121bfd975393e5dfd40a619b955fae45fe7913  # python:3.15-slim
+  - python@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5  # python:3.15-slim
 
 changelog:
   - version: 1.1.2

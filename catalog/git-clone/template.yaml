@@ -28,8 +28,8 @@ spec:
           - name: password-key
             default: password
       container:
-        # alpine/git:2.54.0
-        image: alpine/git@sha256:ac6c828f15d82775d204d3d75112e1d34af8945da80ccf922713c9891ba68e7a
+        # alpine/git:2.54.1
+        image: alpine/git@sha256:29cff25811f790b9f72fc266bf8009a5a911714c0e03c31c47339c50909d9aef
         command: [sh, -c]
         # Minimal shallow clone: a single --depth clone of one ref, nothing else.
         args:

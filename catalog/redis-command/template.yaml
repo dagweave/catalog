@@ -32,7 +32,7 @@ spec:
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # redis:8-alpine (ships redis-cli)
-        image: redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+        image: redis@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
         command: [sh, -c]
         # Host, port, command and args are passed as env vars (below), never
         # interpolated from Argo into the shell, so they carry no injection risk.

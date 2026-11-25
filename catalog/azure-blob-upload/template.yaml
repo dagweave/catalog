@@ -30,8 +30,8 @@ spec:
             default: account-key
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
-        # mcr.microsoft.com/azure-cli:2.91.0
-        image: mcr.microsoft.com/azure-cli@sha256:933eb8dcb81aecb6f77e03c5b8660f0a1dfa9e1d16525763a27f86ff3b83a044
+        # mcr.microsoft.com/azure-cli:2.93.0
+        image: mcr.microsoft.com/azure-cli@sha256:cf40cc2f8895161698cfb16aec989c60250e66c105b57752b30a20d87d515963
         command: [sh, -c]
         # The account key is passed as AZURE_STORAGE_KEY (read automatically by the
         # az CLI), never interpolated into the shell. Account/container/blob/source

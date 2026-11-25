@@ -30,7 +30,7 @@ spec:
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # mongo:7 (ships the mongosh shell)
-        image: mongo@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4
+        image: mongo@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1
         command: [sh, -c]
         # The URI (with creds), database, collection and filter are all passed as env
         # vars (below), never interpolated into the shell or the JS eval, so values

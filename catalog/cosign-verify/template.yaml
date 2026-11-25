@@ -39,7 +39,7 @@ spec:
           maxDuration: 2m
       container:
         # cgr.dev/chainguard/cosign:latest
-        image: cgr.dev/chainguard/cosign@sha256:35b607c4eba6e914b3b8b80f5f8a63ce2eccd48617717d5edd572dd62f0cdf66
+        image: cgr.dev/chainguard/cosign@sha256:f97918a56ee28e50752259c81b798aaa0587878be7fd2fa28156952c9de5a5d7
         command: [cosign]
         args:
           - verify

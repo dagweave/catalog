@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537  # redis:8-alpine
+  - redis@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483  # redis:8-alpine
 
 changelog:
   - version: 1.0.0

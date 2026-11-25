@@ -27,8 +27,8 @@ spec:
             default: "true"
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
-        # aquasec/trivy:0.76.1
-        image: aquasec/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
+        # aquasec/trivy:0.76.2
+        image: aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
         command: [sh, -c]
         # The target, severity and flag are passed as env vars (below), never
         # interpolated from Argo into the shell, so values with quotes or shell

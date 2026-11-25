@@ -29,7 +29,7 @@ spec:
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # google/cloud-sdk:slim
-        image: google/cloud-sdk@sha256:b38f2881552c3054d140c8eeb4ad88bdc0eb4deeeb38507c5dac1403adc3ee64
+        image: google/cloud-sdk@sha256:d4ae364d5c6c3167de01f9de269c7d1e105b67fcfe104c7ecf8d2acd81e14e7d
         command: [sh, -c]
         # The service-account key arrives as an env var (never interpolated into the
         # shell), is written to a private temp file, and gcloud activates it before

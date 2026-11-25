@@ -32,7 +32,7 @@ spec:
         # python:3.15-alpine builds the JSON body the Events API v2 expects with
         # json.dumps, which escapes quotes, newlines and control characters, and sends
         # it with urllib, so no other image is needed.
-        image: python@sha256:20a82dbc2783112ddb91d1534603f802d222a3e63e593cd002eb2ac534e70211
+        image: python@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
         command: [python3, -c]
         # Values arrive as env vars (below), never interpolated into the program
         # source, so a summary/source with any content is safe.
