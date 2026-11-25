@@ -1,0 +1,70 @@
+name: pages
+
+# Builds catalog.dagweave.com from this repository and publishes it on GitHub Pages.
+# The site generator lives in the dagweave repository (cmd/catalog-site), so the job
+# checks out both. It builds from the commit that was pushed, and older versions come
+# from this repository history, hence fetch-depth 0.
+on:
+  push:
+    branches: [main]
+    paths:
+      - catalog/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Pages and the dagweave checkout both need the public repositories.
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout catalogue
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: catalog
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout dagweave
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dagweave/dagweave
+          path: dagweave
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: dagweave/go.mod
+          cache-dependency-path: dagweave/go.sum
+      - name: Build the site
+        working-directory: dagweave
+        env:
+          CATALOG_REPO: ${{ github.workspace }}/catalog
+        run: |
+          git -C "$CATALOG_REPO" rev-parse HEAD > catalog/PINNED_SHA
+          make catalog-site
+      - name: Upload
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dagweave/catalog-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
