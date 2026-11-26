@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "pinDigests": true,
   "description": "Opens update pull requests once a day, before 05:00 UTC.",
   "schedule": ["before 5am"],
