@@ -38,18 +38,15 @@ jobs:
           repository: dagweave/dagweave
           path: dagweave
           persist-credentials: false
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: dagweave/go.mod
-          cache-dependency-path: dagweave/go.sum
+      # dagweave's Makefile runs only in its nix dev shell.
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
       - name: Build the site
         working-directory: dagweave
         env:
           CATALOG_REPO: ${{ github.workspace }}/catalog
         run: |
           git -C "$CATALOG_REPO" rev-parse HEAD > catalog/PINNED_SHA
-          make catalog-site
+          nix develop --command make catalog-site
       - name: Upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
