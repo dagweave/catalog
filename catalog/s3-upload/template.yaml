@@ -33,8 +33,8 @@ spec:
             default: secret-access-key
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
-        # amazon/aws-cli:2.42.3
-        image: amazon/aws-cli@sha256:271de464e935f765aa2afb6ec69881e9f4a9afd3e978214a2b5f5ddcbbc161b5
+        # amazon/aws-cli:2.42.5
+        image: amazon/aws-cli@sha256:4e569d37c0b93893f660946f9b00a442b1172b1c4ba86338a3a1af3937ed62b5
         command: [sh, -c]
         # Values are passed as env vars (below), never interpolated into the shell,
         # so a bucket/key containing shell metacharacters is safe; each $VAR is

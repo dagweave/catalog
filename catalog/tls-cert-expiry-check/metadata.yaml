@@ -9,7 +9,7 @@ version: 1.0.0
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - alpine/openssl@sha256:9698e7956c08e713265da24c4587205beba3eaa6af2b319d73575d30a6ff033e  # alpine/openssl:3.5.9
+  - alpine/openssl@sha256:b5d60ce9b9a318fa4efda9b0cd2111fa1e536342072885e8e2ce37c40f653ed9  # alpine/openssl:3.5.9
 
 changelog:
   - version: 1.0.0

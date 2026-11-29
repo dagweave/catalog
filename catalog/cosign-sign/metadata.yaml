@@ -10,7 +10,7 @@ version: 1.0.0
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/cosign@sha256:f97918a56ee28e50752259c81b798aaa0587878be7fd2fa28156952c9de5a5d7  # cgr.dev/chainguard/cosign:latest
+  - cgr.dev/chainguard/cosign@sha256:734bc5077f2ff5088fbd9ac1abf7273f5591189f6e031dc7aa5bdc5c7e9bc30b  # cgr.dev/chainguard/cosign:latest
 
 changelog:
   - version: 1.0.0
