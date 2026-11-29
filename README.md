@@ -114,7 +114,7 @@ change the timeout, the batch size and the namespaces.
 All of it runs on GitHub Actions:
 
 - `checks` runs `make check`, scans the images (the ones a pull request changes, or all of
-  them on `main` and daily) and builds each Dockerfile for amd64 and arm64.
+  them on a push to `main`) and builds each Dockerfile for amd64 and arm64.
 - `verify` runs the changed items on Argo Workflows in a k3d cluster.
 - `publish-images` is started by hand and pushes item images to ghcr.io.
 
