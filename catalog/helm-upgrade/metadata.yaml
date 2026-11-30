@@ -1,12 +1,11 @@
 id: helm-upgrade
-title: Helm upgrade --install
+title: Install or upgrade a Helm chart
 description: >-
-  Install or upgrade a Helm release with `helm upgrade --install`, using the
-  workflow pod's in-cluster serviceAccount. Supports an optional chart repo URL
-  and inline values.yaml.
+  Install or upgrade a Helm release with `helm upgrade --install`, using the pod's
+  service account. Accepts an optional chart repository URL and inline values.
 category: Kubernetes
 
-version: 1.0.4
+version: 1.0.5
 minDagweaveVersion: 0.0.0
 
 imageRefs:
@@ -16,42 +15,40 @@ imageRefs:
 localSupport:
   status: unsupported
   reason: >-
-    helm keeps its release history in Secrets in the target namespace. On Dagweave Local
-    the pod runs as the default service account of the hidden cluster's argo namespace,
-    which has no permission on secrets, on namespaces, or on anything a chart usually
-    creates, so helm is refused as soon as it looks that history up and the step fails
-    on a 403. Nothing is installed, here or on the cluster you meant.
+    Helm keeps its release history in Secrets, and on Dagweave Local the task's
+    service account has no permission on Secrets or namespaces. The task fails with
+    a 403 and nothing is installed.
 
 changelog:
+  - version: 1.0.5
+    date: 2026-11-30
+    notes: >-
+      Added missing parameter descriptions and clearer titles. Clearer explanation
+      of why this item does not work on Dagweave Local. The template runs as
+      before.
   - version: 1.0.4
     date: 2026-10-19
     notes: >-
-      Move alpine/helm 3.22.0 to 3.22.1, the current head of that tag. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Updated alpine/helm from 3.22.0 to 3.22.1. The task's arguments are unchanged.
   - version: 1.0.3
     date: 2026-09-10
     notes: >-
-      Declare localSupport unsupported with its reason, and write the same pair
-      onto the entrypoint template as dagweave.io/local-support annotations.
-      Dagweave Local's lint rules on the compiled pod spec and so cannot see a
-      command that shells out to helm, which leaves the item to say it itself.
-      Template metadata only; nothing about what this runs on a real cluster
-      changes.
+      Declared that this item does not work on Dagweave Local and gave the reason,
+      with matching dagweave.io/local-support annotations on the entrypoint
+      template. Nothing changes when it runs on a real cluster.
   - version: 1.0.2
     date: 2026-08-18
     notes: >-
-      Move alpine/helm from 3.21.3 to 3.21.4. Clears x/text CVE-2026-56852 and
-      leaves the eight Go 1.26.6 stdlib advisories exactly where they were,
-      because 3.21.4 is a rebuild on the same 1.26.5 toolchain; vendored HIGH
-      goes 10 to 9 and is recorded in hack/image-cve-exceptions.txt. Taken as
-      much for the tag as for the one advisory: the old record claimed 3.21.3
-      was the newest 3.x and that had stopped being true. Helm 4 is still a
-      major with its own migration.
+      Updated alpine/helm from 3.21.3 to 3.21.4, which fixes x/text CVE-2026-56852.
+      The eight Go 1.26.6 standard library advisories remain, because 3.21.4 is
+      built with the same Go toolchain. Helm 4 is a major release with its own
+      migration, so this item stays on Helm 3.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Move alpine/helm from 3.16.3 to 3.21.3, the newest 3.x. Fixable
-      CRITICAL/HIGH drops from 76 to 1. Helm 4 exists but is a major with its own
-      migration, so this stays on 3.x.
+      Updated alpine/helm from 3.16.3 to 3.21.3. Fixable CRITICAL/HIGH advisories
+      drop from 76 to 1. This stays on Helm 3, because Helm 4 is a major release
+      with its own migration.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

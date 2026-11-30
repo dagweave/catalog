@@ -15,13 +15,13 @@
     "webhook-secret-name": {
       "type": "string",
       "title": "Webhook secret name",
-      "description": "Name of the Kubernetes Secret in the run namespace holding the Discord webhook URL.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Discord webhook URL.",
       "default": "discord-webhook"
     },
     "webhook-secret-key": {
       "type": "string",
       "title": "Webhook secret key",
-      "description": "Key within the Secret that holds the webhook URL.",
+      "description": "Key in that Secret that holds the webhook URL.",
       "default": "url"
     }
   }

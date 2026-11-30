@@ -21,13 +21,13 @@
     "token-secret-name": {
       "type": "string",
       "title": "Token secret name",
-      "description": "Name of the Kubernetes Secret in the run namespace holding the Slack bot token.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Slack bot token.",
       "default": "slack-bot-token"
     },
     "token-secret-key": {
       "type": "string",
       "title": "Token secret key",
-      "description": "Key within the Secret that holds the bot token.",
+      "description": "Key in that Secret that holds the bot token.",
       "default": "token"
     }
   }

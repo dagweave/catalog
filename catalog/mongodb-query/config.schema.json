@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/mongodb-query/config.schema.json",
-  "title": "Run a MongoDB find",
+  "title": "Run a MongoDB query",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -27,13 +27,13 @@
     "uri-secret-name": {
       "type": "string",
       "title": "URI secret name",
-      "description": "Name of the Kubernetes Secret holding the full connection URI (including any credentials).",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the full connection URI (including any credentials).",
       "default": "mongodb-uri"
     },
     "uri-secret-key": {
       "type": "string",
       "title": "URI secret key",
-      "description": "Key within the Secret that holds the connection URI.",
+      "description": "Key in that Secret that holds the connection URI.",
       "default": "uri"
     }
   }

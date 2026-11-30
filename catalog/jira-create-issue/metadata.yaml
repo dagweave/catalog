@@ -1,18 +1,21 @@
 id: jira-create-issue
 title: Create a Jira issue
 description: >-
-  Open an issue in a Jira Cloud project, for example when a deploy or a test run
-  fails, and pass its key to later steps. Logs in with an email and API token from a
-  Kubernetes Secret.
+  Create an issue in a Jira Cloud project and pass its key to later tasks. Logs in
+  with an email and API token from a Kubernetes Secret.
 category: Notifications
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - cgr.dev/chainguard/python@sha256:a940d25c3807f523fc5b9bd6e9af0b95f04483d60c7434cd365cdb6fece39cd5  # cgr.dev/chainguard/python:latest-dev
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

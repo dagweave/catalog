@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/csv-validate/config.schema.json",
-  "title": "Validate a CSV's headers and row count",
+  "title": "Validate a CSV file's headers and row count",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,

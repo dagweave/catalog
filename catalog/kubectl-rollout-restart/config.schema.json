@@ -24,7 +24,7 @@
     "namespace": {
       "type": "string",
       "title": "Namespace",
-      "description": "Namespace the resource lives in.",
+      "description": "Namespace the workload is in.",
       "examples": ["default"],
       "default": "default"
     },

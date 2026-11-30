@@ -16,7 +16,7 @@
     "failure-threshold": {
       "type": "string",
       "title": "Failure threshold",
-      "description": "Lowest severity that fails the step.",
+      "description": "Lowest severity that fails the task.",
       "enum": ["error", "warning", "info", "style"],
       "default": "warning"
     }

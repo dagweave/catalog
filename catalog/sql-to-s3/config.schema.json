@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/sql-to-s3/config.schema.json",
-  "title": "Run a SQL query and write results to S3 as CSV",
+  "title": "Export a SQL query result to S3 as CSV",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -34,31 +34,31 @@
     "db-secret-name": {
       "type": "string",
       "title": "DB secret name",
-      "description": "Name of the Kubernetes Secret holding the Postgres connection string (DSN / libpq URL).",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Postgres connection string (a DSN or libpq URL).",
       "default": "postgres-credentials"
     },
     "db-secret-key": {
       "type": "string",
       "title": "DB secret key",
-      "description": "Key within the Secret that holds the Postgres connection string.",
+      "description": "Key in that Secret that holds the Postgres connection string.",
       "default": "connection-string"
     },
     "aws-secret-name": {
       "type": "string",
       "title": "AWS secret name",
-      "description": "Name of the Kubernetes Secret in the run namespace holding the AWS credentials.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the AWS credentials.",
       "default": "aws-credentials"
     },
     "aws-access-key-id-key": {
       "type": "string",
-      "title": "Access key id secret key",
-      "description": "Key within the Secret that holds the AWS access key id.",
+      "title": "AWS access key ID key",
+      "description": "Key in that Secret that holds the AWS access key ID.",
       "default": "access-key-id"
     },
     "aws-secret-access-key-key": {
       "type": "string",
-      "title": "Secret access key secret key",
-      "description": "Key within the Secret that holds the AWS secret access key.",
+      "title": "AWS secret access key key",
+      "description": "Key in that Secret that holds the AWS secret access key.",
       "default": "secret-access-key"
     }
   }

@@ -35,13 +35,13 @@
     "docker-config-secret-name": {
       "type": "string",
       "title": "Docker config secret name",
-      "description": "Name of the Kubernetes Secret holding the registry Docker config.json.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the registry Docker config.json.",
       "default": "docker-config"
     },
     "docker-config-secret-key": {
       "type": "string",
       "title": "Docker config secret key",
-      "description": "Key within the Secret that holds the Docker config.json.",
+      "description": "Key in that Secret that holds the Docker config.json.",
       "default": ".dockerconfigjson"
     }
   }

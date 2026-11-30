@@ -17,33 +17,36 @@
     "head": {
       "type": "string",
       "title": "Head branch",
-      "description": "The branch that contains the changes (source)."
+      "description": "Branch that contains the changes."
     },
     "base": {
       "type": "string",
       "title": "Base branch",
-      "description": "The branch to merge into (target).",
+      "description": "Branch to merge into.",
       "default": "main"
     },
     "title": {
       "type": "string",
       "title": "PR title",
+      "description": "Title of the pull request.",
       "minLength": 1
     },
     "body": {
       "type": "string",
       "title": "PR body",
+      "description": "Description of the pull request. Leave blank for none.",
       "default": ""
     },
     "token-secret-name": {
       "type": "string",
       "title": "Token secret name",
-      "description": "Kubernetes Secret holding a GitHub token with pull-request write scope.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds a GitHub token with pull-request write scope.",
       "default": "github-token"
     },
     "token-secret-key": {
       "type": "string",
       "title": "Token secret key",
+      "description": "Key in that Secret that holds the token.",
       "default": "token"
     }
   }

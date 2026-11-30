@@ -27,13 +27,13 @@
     "gcp-secret-name": {
       "type": "string",
       "title": "GCP secret name",
-      "description": "Name of the Kubernetes Secret holding the GCP service-account JSON key.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the GCP service-account key in JSON form.",
       "default": "gcp-credentials"
     },
     "gcp-secret-key": {
       "type": "string",
       "title": "GCP secret key",
-      "description": "Key within the Secret that holds the service-account JSON key.",
+      "description": "Key in that Secret that holds the service-account key.",
       "default": "key.json"
     }
   }

@@ -10,13 +10,13 @@
     "url": {
       "type": "string",
       "title": "URL",
-      "description": "Absolute URL to poll (GET). Its JSON response is evaluated each attempt.",
+      "description": "Absolute URL to poll with GET. Its JSON response is evaluated on each attempt.",
       "examples": ["https://api.example.com/jobs/123"]
     },
     "jq-condition": {
       "type": "string",
       "title": "jq condition",
-      "description": "A jq boolean filter over the JSON response. When it evaluates truthy the poll succeeds.",
+      "description": "A jq boolean filter over the JSON response. The poll succeeds when it evaluates to true.",
       "examples": [".status == \"complete\"", ".ready == true"]
     },
     "interval-seconds": {

@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: mongodb-query
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-version: "1.0.3"
     dagweave.io/catalog-category: "Databases"
 spec:
   entrypoint: query

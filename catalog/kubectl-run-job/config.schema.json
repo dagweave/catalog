@@ -31,7 +31,7 @@
     "namespace": {
       "type": "string",
       "title": "Namespace",
-      "description": "Namespace the resource lives in.",
+      "description": "Namespace to run the Job in.",
       "examples": ["default"],
       "default": "default"
     },
@@ -43,14 +43,14 @@
     },
     "timeout-seconds": {
       "type": "string",
-      "title": "Timeout seconds",
-      "description": "Seconds to wait for the Job to finish before failing the step.",
+      "title": "Timeout (seconds)",
+      "description": "Seconds to wait for the Job to finish before failing the task.",
       "default": "600"
     },
     "cleanup": {
       "type": "string",
       "title": "Cleanup",
-      "description": "Set to \"true\" to delete the Job once its log has been shown.",
+      "description": "Set to \"true\" to delete the Job after its log is printed.",
       "enum": ["true", "false"],
       "default": "true"
     }

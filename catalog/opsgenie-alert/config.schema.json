@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/opsgenie-alert/config.schema.json",
-  "title": "Raise an Opsgenie alert",
+  "title": "Create an Opsgenie alert",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -42,19 +42,19 @@
     },
     "api-url": {
       "type": "string",
-      "title": "Api url",
+      "title": "API URL",
       "description": "Base URL of the Opsgenie API. Use https://api.eu.opsgenie.com for EU accounts.",
       "default": "https://api.opsgenie.com"
     },
     "api-key-secret-name": {
       "type": "string",
-      "title": "Api key secret name",
-      "description": "Name of the Kubernetes Secret that holds the Opsgenie API key.",
+      "title": "API key secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Opsgenie API key.",
       "default": "opsgenie-api-key"
     },
     "api-key-secret-key": {
       "type": "string",
-      "title": "Api key secret key",
+      "title": "API key secret key",
       "description": "Key in that Secret that holds the API key.",
       "default": "api-key"
     }

@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: s3-upload
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-version: "1.0.3"
     dagweave.io/catalog-category: "Object storage"
 spec:
   entrypoint: upload

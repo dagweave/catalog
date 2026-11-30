@@ -1,12 +1,12 @@
 id: pagerduty-trigger
 title: Trigger a PagerDuty alert
 description: >-
-  Trigger a PagerDuty incident via the Events API v2, with the integration routing key
-  read from a Kubernetes Secret.
+  Trigger a PagerDuty incident through the Events API v2. The integration routing
+  key comes from a Kubernetes Secret.
 category: Notifications
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,6 +17,10 @@ imageRefs:
   - python@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd  # python:3.15-alpine
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-16
     notes: Initial release.

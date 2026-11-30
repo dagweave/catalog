@@ -16,7 +16,7 @@
     },
     "ttl": {
       "type": "string",
-      "title": "Ttl",
+      "title": "TTL",
       "description": "How long Velero keeps the backup before deleting it.",
       "default": "720h0m0s"
     },
@@ -40,8 +40,8 @@
     },
     "timeout-seconds": {
       "type": "string",
-      "title": "Timeout seconds",
-      "description": "Seconds to wait for the backup to finish before failing the step.",
+      "title": "Timeout (seconds)",
+      "description": "Seconds to wait for the backup to finish before failing the task.",
       "default": "1800"
     }
   }

@@ -1,8 +1,8 @@
 id: http-callback-gate
 title: Wait for an external HTTP callback
 description: >-
-  Pause the workflow at an Argo suspend node until an external system resumes it over the
-  Argo Server resume API.
+  Pause the workflow at an Argo suspend node until an external system resumes it
+  through the Argo Server resume API.
 category: Approval
 
 # This item's version. Bump it for any change to the template, schema or images.

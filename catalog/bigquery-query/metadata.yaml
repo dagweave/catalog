@@ -1,12 +1,12 @@
 id: bigquery-query
 title: Run a BigQuery query
 description: >-
-  Run a Standard SQL query against BigQuery with the bq CLI, using a GCP
-  service-account key read from a Kubernetes Secret.
+  Run a Standard SQL query against BigQuery with the bq CLI. The GCP service-account
+  key comes from a Kubernetes Secret.
 category: Databases
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.4
+version: 1.0.5
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,38 +17,34 @@ imageRefs:
   - google/cloud-sdk@sha256:d4ae364d5c6c3167de01f9de269c7d1e105b67fcfe104c7ecf8d2acd81e14e7d  # google/cloud-sdk:slim
 
 changelog:
+  - version: 1.0.5
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.4
     date: 2026-08-20
     notes: >-
-      Repin google/cloud-sdk:slim onto 581.0.0-slim, the digest :slim now heads
-      at. gcloud goes 580.0.0 to 581.0.0 on the same Dockerfile: Entrypoint, Cmd,
-      User and WorkingDir match across both digests and the only layers that
-      differ are the ones carrying the version argument. The four util-linux
-      advisories the old pin went red on, CVE-2026-53612 through CVE-2026-53615,
-      are gone with Debian's 2.41.5-0+deb13u1, so the OS baseline record is
-      deleted rather than rewritten. The eleven vendored advisories are the same
-      eleven on both digests and keep their record.
+      Updated google/cloud-sdk:slim to 581.0.0-slim (gcloud 580.0.0 to 581.0.0).
+      Fixes the util-linux advisories CVE-2026-53612 through CVE-2026-53615 with
+      Debian's util-linux 2.41.5-0+deb13u1.
   - version: 1.0.3
     date: 2026-08-11
     notes: >-
-      Repin google/cloud-sdk:slim on the current digest, which is also the newest
-      580.0.0-slim. gcloud goes 579.0.0 to 580.0.0 and bq stays at 2.1.36. The
-      last fixable OS-package HIGH, linux-libc-dev CVE-2026-64561, is gone with
-      the newer Debian trixie base, so the OS baseline record is deleted rather
-      than rewritten. The three cryptography advisories in the bundled Python are
-      unmoved and keep their record.
+      Updated google/cloud-sdk:slim to 580.0.0-slim (gcloud 579.0.0 to 580.0.0). bq
+      stays at 2.1.36. Fixes linux-libc-dev CVE-2026-64561 with the newer Debian
+      trixie base. Three advisories in the bundled Python cryptography package
+      remain.
   - version: 1.0.2
     date: 2026-08-11
     notes: >-
-      Repin google/cloud-sdk:slim on the current digest. Same tag, newer build.
-      Fixable OS-package HIGH drops from 21 to 1: the libexpat1 and linux-libc-dev
-      updates have landed, one newer linux-libc-dev has not. gcloud goes 578.0.0
-      to 579.0.0 and bq stays at 2.1.36.
+      Updated google/cloud-sdk:slim to a newer build of the same tag (gcloud 578.0.0
+      to 579.0.0). bq stays at 2.1.36. Fixable OS-package HIGH advisories drop from
+      21 to 1. The remaining one needs a newer linux-libc-dev.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Repin google/cloud-sdk:slim on the current digest. Same tag, newer build.
-      Fixable CRITICAL/HIGH drops from 37 to 18.
+      Updated google/cloud-sdk:slim to a newer build of the same tag. Fixable
+      CRITICAL/HIGH advisories drop from 37 to 18.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

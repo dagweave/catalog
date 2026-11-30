@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/pg-vacuum-analyze/config.schema.json",
-  "title": "Vacuum and analyze PostgreSQL",
+  "title": "Vacuum and analyze a PostgreSQL database",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -49,7 +49,7 @@
     "password-secret-name": {
       "type": "string",
       "title": "Password secret name",
-      "description": "Name of the Kubernetes Secret that holds the user's password.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the user's password.",
       "default": "postgres-password"
     },
     "password-secret-key": {

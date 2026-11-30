@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: opsgenie-alert
   annotations:
-    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-version: "1.0.1"
     dagweave.io/catalog-category: "Notifications"
 spec:
   entrypoint: alert

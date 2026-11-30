@@ -1,8 +1,7 @@
 id: json-transform
 title: Transform JSON with a jq filter
 description: >-
-  Transform a JSON document by applying a jq program, printing the result to
-  stdout.
+  Apply a jq program to a JSON document and print the result to stdout.
 category: Data
 
 # This item's version. Bump it for any change to the template, schema or images.

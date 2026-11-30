@@ -1,17 +1,21 @@
 id: sns-publish
 title: Publish to an SNS topic
 description: >-
-  Publish a message to an Amazon SNS topic, which fans it out to the topic's
-  subscribers, and pass its message id to later steps.
+  Publish a message to an Amazon SNS topic, which delivers it to the topic's
+  subscribers, and pass the message ID to later tasks.
 category: Notifications
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - amazon/aws-cli@sha256:4e569d37c0b93893f660946f9b00a442b1172b1c4ba86338a3a1af3937ed62b5  # amazon/aws-cli:2.42.5
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

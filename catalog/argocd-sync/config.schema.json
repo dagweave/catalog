@@ -9,14 +9,14 @@
   "properties": {
     "app": {
       "type": "string",
-      "title": "App",
+      "title": "Application",
       "description": "Name of the Argo CD application.",
       "examples": ["checkout-api"],
       "minLength": 1
     },
     "server-url": {
       "type": "string",
-      "title": "Server url",
+      "title": "Server URL",
       "description": "Address of the Argo CD server, with https://.",
       "examples": ["https://argocd.example.com"],
       "minLength": 1
@@ -44,7 +44,7 @@
     "timeout": {
       "type": "string",
       "title": "Timeout",
-      "description": "Seconds to wait for the sync, counted again from the same start for health.",
+      "description": "Total seconds to wait for the sync and, if wait-for-health is set, for the application to become healthy.",
       "default": "300"
     },
     "insecure": {
@@ -57,7 +57,7 @@
     "token-secret-name": {
       "type": "string",
       "title": "Token secret name",
-      "description": "Name of the Kubernetes Secret that holds an Argo CD API token.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds an Argo CD API token.",
       "default": "argocd-auth"
     },
     "token-secret-key": {

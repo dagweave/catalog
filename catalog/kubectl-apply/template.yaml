@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: kubectl-apply
   annotations:
-    dagweave.io/catalog-version: "1.0.6"
+    dagweave.io/catalog-version: "1.0.7"
     dagweave.io/catalog-category: "Kubernetes"
 spec:
   entrypoint: apply
@@ -16,15 +16,11 @@ spec:
           # Dagweave Local reads these from the template body.
           dagweave.io/local-support: unsupported
           dagweave.io/local-support-reason: >-
-            This step shells out to kubectl and applies with whatever identity the pod
-            is given. On Dagweave Local that is the default service account of the
-            hidden cluster's argo namespace, which Argo's quick-start install grants
-            create, get and patch on pods and create and get on workflows, and nothing
-            anywhere else. Point the step at the argo namespace with a Pod or a Workflow
-            in hand and the object really is created, in a cluster you cannot see and
-            did not choose, and the step exits 0 as though it had reached yours. Every
-            other kind, and every other namespace including this item's own default, is
-            refused by RBAC and the step fails. Apply against the cluster you mean.
+            On Dagweave Local the task runs against a hidden local cluster, not
+            yours, as a service account that can only create pods and workflows in
+            the argo namespace. Applying a Pod or Workflow there may create it on
+            the hidden cluster and report success; any other kind or namespace fails
+            with a 403.
       inputs:
         parameters:
           # Inline manifest YAML to apply. Used when manifest-path is blank.

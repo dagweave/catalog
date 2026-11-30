@@ -23,7 +23,7 @@
     "exit-on-findings": {
       "type": "string",
       "title": "Fail on findings",
-      "description": "When \"true\", the step fails if any matching vulnerability is found; when \"false\", it always reports and succeeds.",
+      "description": "Set to \"true\" to fail the task if any matching vulnerability is found. When \"false\", the task reports findings and succeeds.",
       "enum": ["true", "false"],
       "default": "true"
     }

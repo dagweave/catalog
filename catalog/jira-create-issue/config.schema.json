@@ -9,7 +9,7 @@
   "properties": {
     "base-url": {
       "type": "string",
-      "title": "Base url",
+      "title": "Base URL",
       "description": "Address of your Jira Cloud site.",
       "examples": ["https://acme.atlassian.net"],
       "minLength": 1
@@ -51,7 +51,7 @@
     "jira-secret-name": {
       "type": "string",
       "title": "Jira secret name",
-      "description": "Name of the Kubernetes Secret that holds the Jira login.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Jira login.",
       "default": "jira-credentials"
     },
     "jira-email-key": {

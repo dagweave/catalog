@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: docker-build-push
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "2.0.0"
+    dagweave.io/catalog-version: "2.0.1"
     dagweave.io/catalog-category: "CI/CD"
 spec:
   entrypoint: build

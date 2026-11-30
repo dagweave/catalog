@@ -1,18 +1,21 @@
 id: cosign-verify
 title: Verify a container image signature
 description: >-
-  Check that a container image carries a valid cosign signature from your public key,
-  and fail the step if it does not. Use it before deploying an image you did not just
-  build.
+  Verify a container image against a cosign public key. The task fails if the image
+  has no valid signature from that key.
 category: CI/CD
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - cgr.dev/chainguard/cosign@sha256:734bc5077f2ff5088fbd9ac1abf7273f5591189f6e031dc7aa5bdc5c7e9bc30b  # cgr.dev/chainguard/cosign:latest
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

@@ -10,7 +10,7 @@
     "message": {
       "type": "string",
       "title": "Message",
-      "description": "Informational message shown to the approver describing what they are approving.",
+      "description": "Message shown to the approver, describing what they are approving.",
       "default": "Manual approval required. Resume this node to continue."
     }
   }

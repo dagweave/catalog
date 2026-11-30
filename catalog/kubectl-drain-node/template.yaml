@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: kubectl-drain-node
   annotations:
-    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-version: "1.0.1"
     dagweave.io/catalog-category: "Kubernetes"
 spec:
   entrypoint: drain
@@ -15,12 +15,8 @@ spec:
         annotations:
           dagweave.io/local-support: unsupported
           dagweave.io/local-support-reason: >-
-            This step runs kubectl with whatever identity the pod is given. On Dagweave
-            Local that is the default service account of the hidden cluster's argo
-            namespace, which Argo's quick-start install grants create, get and patch on pods
-            and create and get on workflows, and nothing anywhere else. Draining reads and
-            patches nodes, which that account cannot do, so the step fails on a 403 rather
-            than touching anything. The cluster you meant is one this run cannot reach.
+            On Dagweave Local the task's service account cannot read or patch nodes,
+            so the task fails with a 403.
       inputs:
         parameters:
           - name: node

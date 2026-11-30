@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: git-commit-push
   annotations:
-    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-version: "1.0.3"
     dagweave.io/catalog-category: "Git"
 spec:
   entrypoint: commit-push

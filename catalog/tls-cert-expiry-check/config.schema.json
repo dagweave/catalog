@@ -28,7 +28,7 @@
     },
     "min-days": {
       "type": "string",
-      "title": "Min days",
+      "title": "Minimum days",
       "description": "Fail if the certificate has fewer than this many days left.",
       "default": "14"
     }

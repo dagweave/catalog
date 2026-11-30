@@ -1,17 +1,21 @@
 id: tls-cert-expiry-check
 title: Check a TLS certificate's expiry
 description: >-
-  Connect to a host over TLS and fail the step if its certificate expires within the
-  number of days you set. Passes the days left to later steps.
+  Connect to a host over TLS and fail the task if its certificate expires within the
+  number of days you set. The days left are passed to later tasks.
 category: HTTP
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - alpine/openssl@sha256:b5d60ce9b9a318fa4efda9b0cd2111fa1e536342072885e8e2ce37c40f653ed9  # alpine/openssl:3.5.9
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

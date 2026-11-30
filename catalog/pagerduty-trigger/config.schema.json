@@ -28,13 +28,13 @@
     "routing-key-secret-name": {
       "type": "string",
       "title": "Routing key secret name",
-      "description": "Name of the Kubernetes Secret in the run namespace holding the Events API v2 integration routing key.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Events API v2 integration routing key.",
       "default": "pagerduty-routing-key"
     },
     "routing-key-secret-key": {
       "type": "string",
       "title": "Routing key secret key",
-      "description": "Key within the Secret that holds the routing key.",
+      "description": "Key in that Secret that holds the routing key.",
       "default": "routing-key"
     }
   }

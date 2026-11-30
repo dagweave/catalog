@@ -22,8 +22,8 @@
     },
     "enable-helm": {
       "type": "string",
-      "title": "Enable helm",
-      "description": "Set to \"true\" to let the build inflate Helm charts the kustomization lists.",
+      "title": "Enable Helm",
+      "description": "Set to \"true\" to let the build inflate Helm charts that the kustomization lists.",
       "enum": ["true", "false"],
       "default": "false"
     }

@@ -10,7 +10,7 @@
     "file-path": {
       "type": "string",
       "title": "File path",
-      "description": "Path to the file to upload (in the run's filesystem / mounted volume).",
+      "description": "Path to the file to upload, in the run's filesystem or a mounted volume.",
       "examples": ["/workspace/dist/app-1.2.3.tgz"]
     },
     "registry-url": {
@@ -22,13 +22,13 @@
     "credentials-secret-name": {
       "type": "string",
       "title": "Credentials secret name",
-      "description": "Name of the Kubernetes Secret holding the registry credentials, formatted as \"user:password\".",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the registry credentials, formatted as \"user:password\".",
       "default": "artifact-registry-credentials"
     },
     "credentials-secret-key": {
       "type": "string",
       "title": "Credentials secret key",
-      "description": "Key within the Secret that holds the credentials.",
+      "description": "Key in that Secret that holds the credentials.",
       "default": "credentials"
     }
   }

@@ -1,12 +1,12 @@
 id: postgres-query
 title: Run a PostgreSQL query
 description: >-
-  Run a SQL query against a PostgreSQL database with psql, using a password read
-  from a Kubernetes Secret.
+  Run a SQL query against a PostgreSQL database with psql. The password comes from a
+  Kubernetes Secret.
 category: Databases
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,6 +17,10 @@ imageRefs:
   - postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f  # postgres:19-alpine
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

@@ -1,27 +1,32 @@
 id: git-commit-push
-title: Commit and push a working directory
+title: Commit and push changes
 description: >-
-  Commit the changes in a checked-out working directory and push HEAD to a branch
-  on its remote. Author identity and target branch are configurable; credentials
-  come from a Kubernetes Secret.
+  Commit the changes in a checked-out working directory and push HEAD to a branch on
+  its remote. Credentials come from a Kubernetes Secret.
 category: Git
 
-version: 1.0.2
+version: 1.0.3
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - alpine/git@sha256:29cff25811f790b9f72fc266bf8009a5a911714c0e03c31c47339c50909d9aef  # alpine/git:2.54.1
 
 changelog:
+  - version: 1.0.3
+    date: 2026-11-30
+    notes: >-
+      Added missing parameter descriptions and clearer titles. Nothing about what
+      runs changes.
   - version: 1.0.2
     date: 2026-10-19
     notes: >-
-      Repin alpine/git:2.54.1 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Updated alpine/git:2.54.1 to the tag's current build. Git and the task's
+      arguments are unchanged.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Move alpine/git from 2.45.2 to 2.54.0. Clears all 55 fixable CRITICAL/HIGH;
-      the image now scans clean.
+      Updated alpine/git from 2.45.2 to 2.54.0. This fixes all 55 fixable
+      CRITICAL/HIGH advisories.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

@@ -17,7 +17,7 @@
     "action": {
       "type": "string",
       "title": "Action",
-      "description": "cordon blocks new pods, uncordon allows them again.",
+      "description": "Use cordon to block new pods from being scheduled on the node, or uncordon to allow them again.",
       "enum": ["cordon", "uncordon"],
       "default": "cordon"
     }

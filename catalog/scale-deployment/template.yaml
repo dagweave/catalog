@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: scale-deployment
   annotations:
-    dagweave.io/catalog-version: "1.0.6"
+    dagweave.io/catalog-version: "1.0.7"
     dagweave.io/catalog-category: "Kubernetes"
 spec:
   entrypoint: scale
@@ -16,12 +16,8 @@ spec:
           # Dagweave Local reads these from the template body.
           dagweave.io/local-support: unsupported
           dagweave.io/local-support-reason: >-
-            This step shells out to kubectl scale with whatever identity the pod is
-            given. On Dagweave Local that is the default service account of the hidden
-            cluster's argo namespace, whose permissions cover pods, workflows and Argo's
-            own task objects, and nothing in the apps group. There is no Deployment it
-            can read or patch, so the step fails on a 403 rather than scaling anything
-            by accident. The Deployment you meant is on a cluster this run cannot reach.
+            On Dagweave Local the task's service account cannot read or patch
+            Deployments, so the task fails with a 403.
       inputs:
         parameters:
           - name: name

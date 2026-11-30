@@ -17,7 +17,7 @@
     "public-key-secret-name": {
       "type": "string",
       "title": "Public key secret name",
-      "description": "Name of the Kubernetes Secret that holds the cosign public key.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the cosign public key.",
       "default": "cosign-public-key"
     },
     "public-key-key": {
@@ -29,7 +29,7 @@
     "docker-config-secret-name": {
       "type": "string",
       "title": "Docker config secret name",
-      "description": "Name of the Kubernetes Secret that holds a Docker config.json for the registry.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds a Docker config.json for the registry.",
       "default": "docker-config"
     },
     "docker-config-secret-key": {

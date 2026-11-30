@@ -1,11 +1,11 @@
 id: kubectl-rollout-undo
 title: Roll back a workload
 description: >-
-  Roll a Deployment, StatefulSet or DaemonSet back to its previous revision, or to a
-  revision you name, and wait until the old pods are ready again.
+  Roll a Deployment, StatefulSet or DaemonSet back to its previous revision or a
+  revision you name, then wait until the old pods are ready again.
 category: Kubernetes
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
@@ -14,14 +14,15 @@ imageRefs:
 localSupport:
   status: unsupported
   reason: >-
-    This step runs kubectl with whatever identity the pod is given. On Dagweave Local
-    that is the default service account of the hidden cluster's argo namespace, which
-    Argo's quick-start install grants create, get and patch on pods and create and get
-    on workflows, and nothing anywhere else. The rollback patches a workload in the apps
-    group, which that account cannot touch, so the step fails on a 403 rather than
-    touching anything. The cluster you meant is one this run cannot reach.
+    On Dagweave Local the task's service account cannot patch workloads in the apps
+    API group, so the task fails with a 403.
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. Rewrote the explanation of why this
+      item does not work on Dagweave Local. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

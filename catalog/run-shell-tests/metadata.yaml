@@ -1,8 +1,8 @@
 id: run-shell-tests
 title: Run a test command
 description: >-
-  Run a test command in a working directory on a generic Node 24 image. Swap the
-  image for a different toolchain.
+  Run a test command in a working directory on a node:24-alpine image. Change the
+  image in the template to use another toolchain.
 category: CI/CD
 
 # This item's version. Bump it for any change to the template, schema or images.
@@ -20,17 +20,15 @@ changelog:
   - version: 1.0.2
     date: 2026-09-12
     notes: >-
-      Repin node:24-alpine to the digest the tag now points at. The old pin had
-      fallen behind its tag, which the CVE gate reads as an OS record whose reason
-      is spent. The new bytes carry the same openssl advisory and the same four npm
-      advisories as the old ones, so a test command sees the same Node 24.
+      Updated node:24-alpine to the tag's current build. It is still Node 24, so
+      test commands behave the same. The openssl advisory and the four npm
+      advisories remain.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Move node from 20-alpine to 24-alpine. Fixable CRITICAL/HIGH drops from 18
-      to 5. This crosses majors: Node 20 left maintenance and no 20.x rebuild
-      carries the fixes, so a test command that relies on Node 20 behaviour needs
-      rechecking.
+      Moved from node:20-alpine to node:24-alpine. Fixable CRITICAL/HIGH advisories
+      drop from 18 to 5. Node 20 is out of maintenance, so a test command that
+      relies on Node 20 behavior needs rechecking.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

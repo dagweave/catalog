@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: gcs-upload
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "1.0.4"
+    dagweave.io/catalog-version: "1.0.5"
     dagweave.io/catalog-category: "Object storage"
 spec:
   entrypoint: upload

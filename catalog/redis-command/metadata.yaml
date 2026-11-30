@@ -1,12 +1,12 @@
 id: redis-command
 title: Run a Redis command
 description: >-
-  Run a command against a Redis server with redis-cli, using an AUTH password read
-  from a Kubernetes Secret.
+  Run a command against a Redis server with redis-cli. The AUTH password comes from
+  a Kubernetes Secret.
 category: Databases
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,6 +17,10 @@ imageRefs:
   - redis@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483  # redis:8-alpine
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

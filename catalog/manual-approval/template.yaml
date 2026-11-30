@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: manual-approval
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-version: "1.0.1"
     dagweave.io/catalog-category: "Approval"
 spec:
   entrypoint: approve

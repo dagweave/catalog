@@ -16,14 +16,14 @@
     },
     "work-dir": {
       "type": "string",
-      "title": "Work dir",
+      "title": "Working directory",
       "description": "Directory to run the script in, such as the checked-out repo root.",
       "default": "."
     },
     "pip-packages": {
       "type": "string",
-      "title": "Pip packages",
-      "description": "Space-separated pip requirements to install first, pinned to a version. Leave blank to use only the standard library.",
+      "title": "pip packages",
+      "description": "Space-separated pip requirements to install first, each pinned to a version. Leave blank to use only the standard library.",
       "examples": ["requests==2.34.0"],
       "default": ""
     }

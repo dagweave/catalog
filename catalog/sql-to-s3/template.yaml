@@ -6,7 +6,7 @@ metadata:
     dagweave.io/catalog-item: sql-to-s3
   annotations:
     # Keep in step with version in metadata.yaml.
-    dagweave.io/catalog-version: "1.1.2"
+    dagweave.io/catalog-version: "1.1.3"
     dagweave.io/catalog-category: "Data"
 spec:
   entrypoint: export

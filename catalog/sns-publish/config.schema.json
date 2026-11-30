@@ -9,7 +9,7 @@
   "properties": {
     "topic-arn": {
       "type": "string",
-      "title": "Topic arn",
+      "title": "Topic ARN",
       "description": "ARN of the topic.",
       "examples": ["arn:aws:sns:us-east-1:123456789012:deploys"],
       "minLength": 1
@@ -29,32 +29,32 @@
     },
     "message-group-id": {
       "type": "string",
-      "title": "Message group id",
-      "description": "Message group id. Required by FIFO topics, leave blank for standard ones.",
+      "title": "Message group ID",
+      "description": "Message group ID. Required for FIFO topics; leave blank for standard topics.",
       "default": ""
     },
     "region": {
       "type": "string",
-      "title": "Region",
-      "description": "AWS region of the resource.",
+      "title": "AWS region",
+      "description": "AWS region of the topic.",
       "default": "us-east-1"
     },
     "aws-secret-name": {
       "type": "string",
-      "title": "Aws secret name",
-      "description": "Name of the Kubernetes Secret that holds the AWS credentials.",
+      "title": "AWS secret name",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the AWS credentials.",
       "default": "aws-credentials"
     },
     "aws-access-key-id-key": {
       "type": "string",
-      "title": "Aws access key id key",
-      "description": "Key in that Secret that holds the access key id.",
+      "title": "AWS access key ID key",
+      "description": "Key in that Secret that holds the AWS access key ID.",
       "default": "access-key-id"
     },
     "aws-secret-access-key-key": {
       "type": "string",
-      "title": "Aws secret access key key",
-      "description": "Key in that Secret that holds the secret access key.",
+      "title": "AWS secret access key key",
+      "description": "Key in that Secret that holds the AWS secret access key.",
       "default": "secret-access-key"
     }
   }

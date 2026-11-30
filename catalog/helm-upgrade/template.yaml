@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: helm-upgrade
   annotations:
-    dagweave.io/catalog-version: "1.0.4"
+    dagweave.io/catalog-version: "1.0.5"
     dagweave.io/catalog-category: "Kubernetes"
 spec:
   entrypoint: upgrade
@@ -16,12 +16,9 @@ spec:
           # Dagweave Local reads these from the template body.
           dagweave.io/local-support: unsupported
           dagweave.io/local-support-reason: >-
-            helm keeps its release history in Secrets in the target namespace. On
-            Dagweave Local the pod runs as the default service account of the hidden
-            cluster's argo namespace, which has no permission on secrets, on namespaces,
-            or on anything a chart usually creates, so helm is refused as soon as it
-            looks that history up and the step fails on a 403. Nothing is installed,
-            here or on the cluster you meant.
+            Helm keeps its release history in Secrets, and on Dagweave Local the
+            task's service account has no permission on Secrets or namespaces. The
+            task fails with a 403 and nothing is installed.
       inputs:
         parameters:
           - name: release

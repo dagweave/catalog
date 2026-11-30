@@ -1,12 +1,12 @@
 id: mysql-query
 title: Run a MySQL query
 description: >-
-  Run a SQL query against a MySQL database with the mysql client, using a password
-  read from a Kubernetes Secret.
+  Run a SQL query against a MySQL database with the mysql client. The password comes
+  from a Kubernetes Secret.
 category: Databases
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.2
+version: 1.0.3
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,15 +17,20 @@ imageRefs:
   - mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00  # mysql:8
 
 changelog:
+  - version: 1.0.3
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.2
     date: 2026-10-19
     notes: >-
-      Repin mysql:8 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Updated mysql:8 to the tag's current build. The task's arguments are
+      unchanged.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Repin mysql:8 on the current digest. Same tag, newer build. Fixable
-      CRITICAL/HIGH drops from 22 to 19.
+      Updated mysql:8 to a newer build of the same tag. Fixable CRITICAL/HIGH
+      advisories drop from 22 to 19.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

@@ -1,12 +1,12 @@
 id: gzip-compress
-title: Gzip a file
+title: Compress a file with gzip
 description: >-
-  Compress a local file or artifact with gzip, writing the result to a destination
+  Compress a local file or artifact with gzip and write the result to a destination
   path.
 category: Data
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,6 +17,10 @@ imageRefs:
   - busybox@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4  # busybox:1.38.0
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-16
     notes: Initial release.

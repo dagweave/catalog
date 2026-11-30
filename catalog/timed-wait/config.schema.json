@@ -10,7 +10,7 @@
     "duration": {
       "type": "string",
       "title": "Duration",
-      "description": "How long to pause. A bare number of seconds (\"300\") or a unit-suffixed value (\"30s\", \"10m\", \"1h\", \"2h30m\").",
+      "description": "How long to pause. A number of seconds (\"300\") or a value with a unit suffix (\"30s\", \"10m\", \"1h\", \"2h30m\").",
       "default": "1h",
       "examples": ["30s", "10m", "1h"]
     }

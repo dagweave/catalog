@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: pg-dump-to-s3
   annotations:
-    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-version: "1.0.1"
     dagweave.io/catalog-category: "Databases"
 spec:
   entrypoint: backup

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/vector-upsert/config.schema.json",
-  "title": "Upsert a vector to a vector DB",
+  "title": "Upsert a vector into Qdrant",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters. Targets the Qdrant points-upsert REST API.",
   "type": "object",
   "additionalProperties": false,
@@ -10,13 +10,13 @@
     "endpoint": {
       "type": "string",
       "title": "Endpoint",
-      "description": "Full Qdrant collection points URL.",
+      "description": "Full URL of the Qdrant collection's points endpoint.",
       "examples": ["https://my-cluster.qdrant.io:6333/collections/docs/points"]
     },
     "id": {
       "type": "string",
-      "title": "Point id",
-      "description": "Point id (string or UUID).",
+      "title": "Point ID",
+      "description": "Point ID, either a string or a UUID.",
       "examples": ["doc-123", "a1b2c3d4-0000-0000-0000-000000000000"]
     },
     "vector-json": {
@@ -35,13 +35,13 @@
     "api-key-secret-name": {
       "type": "string",
       "title": "API key secret name",
-      "description": "Name of the Kubernetes Secret holding the Qdrant API key.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Qdrant API key.",
       "default": "vector-db-api-key"
     },
     "api-key-secret-key": {
       "type": "string",
       "title": "API key secret key",
-      "description": "Key within the Secret that holds the API key.",
+      "description": "Key in that Secret that holds the API key.",
       "default": "api-key"
     }
   }

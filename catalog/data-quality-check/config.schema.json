@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/data-quality-check/config.schema.json",
-  "title": "Run data-quality assertions on a dataset",
+  "title": "Check the quality of a CSV dataset",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,

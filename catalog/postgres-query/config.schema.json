@@ -38,13 +38,13 @@
     "password-secret-name": {
       "type": "string",
       "title": "Password secret name",
-      "description": "Name of the Kubernetes Secret holding the user's password.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the user's password.",
       "default": "postgres-password"
     },
     "password-secret-key": {
       "type": "string",
       "title": "Password secret key",
-      "description": "Key within the Secret that holds the password.",
+      "description": "Key in that Secret that holds the password.",
       "default": "password"
     }
   }

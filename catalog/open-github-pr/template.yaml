@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: open-github-pr
   annotations:
-    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-version: "1.0.2"
     dagweave.io/catalog-category: "Git"
 spec:
   entrypoint: open-pr

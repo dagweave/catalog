@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/huggingface-inference/config.schema.json",
-  "title": "HuggingFace Inference API",
+  "title": "Run inference on a Hugging Face model",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -9,8 +9,8 @@
   "properties": {
     "model": {
       "type": "string",
-      "title": "Model",
-      "description": "HuggingFace model repo id.",
+      "title": "Model ID",
+      "description": "Hugging Face model repository ID.",
       "examples": ["distilbert-base-uncased", "sentence-transformers/all-MiniLM-L6-v2"]
     },
     "input-text": {
@@ -21,13 +21,13 @@
     "token-secret-name": {
       "type": "string",
       "title": "Token secret name",
-      "description": "Name of the Kubernetes Secret holding the HuggingFace access token.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Hugging Face access token.",
       "default": "huggingface-token"
     },
     "token-secret-key": {
       "type": "string",
       "title": "Token secret key",
-      "description": "Key within the Secret that holds the access token.",
+      "description": "Key in that Secret that holds the access token.",
       "default": "token"
     }
   }

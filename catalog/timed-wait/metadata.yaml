@@ -6,7 +6,7 @@ description: >-
 category: Approval
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -15,6 +15,10 @@ minDagweaveVersion: 0.0.0
 imageRefs: []
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-16
     notes: Initial release.

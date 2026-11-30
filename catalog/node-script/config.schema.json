@@ -16,14 +16,14 @@
     },
     "work-dir": {
       "type": "string",
-      "title": "Work dir",
+      "title": "Working directory",
       "description": "Directory to run the script in, such as the checked-out repo root.",
       "default": "."
     },
     "npm-packages": {
       "type": "string",
-      "title": "Npm packages",
-      "description": "Space-separated npm packages to install first, pinned to a version. Leave blank to use only what Node ships.",
+      "title": "npm packages",
+      "description": "Space-separated npm packages to install first, each pinned to a version. Leave blank to use only what Node ships.",
       "examples": ["yaml@2.8.1"],
       "default": ""
     }

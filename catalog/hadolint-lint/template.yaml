@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: hadolint-lint
   annotations:
-    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-version: "1.0.1"
     dagweave.io/catalog-category: "CI/CD"
 spec:
   entrypoint: lint

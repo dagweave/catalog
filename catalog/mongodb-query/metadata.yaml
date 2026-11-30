@@ -1,12 +1,12 @@
 id: mongodb-query
-title: Run a MongoDB find
+title: Run a MongoDB query
 description: >-
-  Run a find() query against a MongoDB collection with mongosh, using a connection
-  URI (with credentials) read from a Kubernetes Secret.
+  Run a find() query against a MongoDB collection with mongosh. The connection URI,
+  including any credentials, comes from a Kubernetes Secret.
 category: Databases
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.2
+version: 1.0.3
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,17 +17,20 @@ imageRefs:
   - mongo@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1  # mongo:7
 
 changelog:
+  - version: 1.0.3
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.2
     date: 2026-10-19
     notes: >-
-      Repin mongo:7 on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Updated mongo:7 to the tag's current build. The task's arguments are
+      unchanged.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Repin mongo:7 on the current digest. Same tag, newer build, and the
-      fixable CVE count does not move: still 192, because upstream has not
-      shipped the fixes. Worth doing anyway so the pin is not a year behind
-      the tag.
+      Updated mongo:7 to a newer build of the same tag. The count of fixable
+      advisories stays at 192, because upstream has not released the fixes.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/helm-upgrade/config.schema.json",
-  "title": "Helm upgrade --install",
+  "title": "Install or upgrade a Helm chart",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -10,6 +10,7 @@
     "release": {
       "type": "string",
       "title": "Release name",
+      "description": "Name of the Helm release to install or upgrade.",
       "minLength": 1
     },
     "chart": {
@@ -21,6 +22,7 @@
     "namespace": {
       "type": "string",
       "title": "Namespace",
+      "description": "Namespace to install the release into. It is created if it does not exist.",
       "default": "default"
     },
     "values-inline": {
@@ -32,7 +34,7 @@
     "repo-url": {
       "type": "string",
       "title": "Chart repository URL",
-      "description": "Passed as --repo when set.",
+      "description": "Chart repository URL, passed as --repo when set.",
       "default": ""
     }
   }

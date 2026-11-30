@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/git-tag/config.schema.json",
-  "title": "Git Tag",
+  "title": "Create and push a Git tag",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -35,27 +35,31 @@
     "author-name": {
       "type": "string",
       "title": "Tagger name",
+      "description": "Name to record as the tagger.",
       "default": "workflow-bot"
     },
     "author-email": {
       "type": "string",
       "title": "Tagger email",
+      "description": "Email address to record as the tagger.",
       "default": "workflow-bot@dagweave.com"
     },
     "secret-name": {
       "type": "string",
       "title": "Credentials secret name",
-      "description": "Kubernetes Secret with the git username/password keys.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the Git username and password.",
       "default": "git-credentials"
     },
     "username-key": {
       "type": "string",
       "title": "Username key",
+      "description": "Key in that Secret that holds the Git username.",
       "default": "username"
     },
     "password-key": {
       "type": "string",
       "title": "Password key",
+      "description": "Key in that Secret that holds the Git password or token.",
       "default": "password"
     }
   }

@@ -1,11 +1,11 @@
 id: scale-deployment
-title: Scale deployment
+title: Scale a Deployment
 description: >-
-  Scale a Deployment to a target replica count with `kubectl scale`, using the
-  workflow pod's in-cluster serviceAccount.
+  Scale a Deployment to a target replica count with `kubectl scale`, using the pod's
+  service account.
 category: Kubernetes
 
-version: 1.0.6
+version: 1.0.7
 minDagweaveVersion: 0.0.0
 
 imageRefs:
@@ -15,59 +15,51 @@ imageRefs:
 localSupport:
   status: unsupported
   reason: >-
-    This step shells out to kubectl scale with whatever identity the pod is given. On
-    Dagweave Local that is the default service account of the hidden cluster's argo
-    namespace, whose permissions cover pods, workflows and Argo's own task objects, and
-    nothing in the apps group. There is no Deployment it can read or patch, so the step
-    fails on a 403 rather than scaling anything by accident. The Deployment you meant is
-    on a cluster this run cannot reach.
+    On Dagweave Local the task's service account cannot read or patch Deployments,
+    so the task fails with a 403.
 
 changelog:
+  - version: 1.0.7
+    date: 2026-11-30
+    notes: >-
+      Added missing parameter descriptions and clearer titles. Clearer explanation
+      of why this item does not work on Dagweave Local. The template runs as
+      before.
   - version: 1.0.6
     date: 2026-10-19
     notes: >-
-      Repin bitnami/kubectl:latest on the tag's current digest. What is still open against it is recorded in hack/image-cve-exceptions.txt. Same tool, same arguments; nothing about what the step runs changes.
+      Updated bitnami/kubectl:latest to the tag's current build. kubectl and the
+      task's arguments are unchanged.
   - version: 1.0.5
     date: 2026-09-10
     notes: >-
-      Declare localSupport unsupported with its reason, and write the same pair
-      onto the entrypoint template as dagweave.io/local-support annotations.
-      Dagweave Local's lint rules on the compiled pod spec and so cannot see a
-      command that shells out to kubectl, which leaves the item to say it itself.
-      Template metadata only; nothing about what this runs on a real cluster
-      changes.
+      Declared that this item does not work on Dagweave Local and gave the reason,
+      with matching dagweave.io/local-support annotations on the entrypoint
+      template. Nothing changes when it runs on a real cluster.
   - version: 1.0.4
     date: 2026-08-23
     notes: >-
-      Repin bitnami/kubectl:latest on the current digest, to clear CVE-2026-14456.
-      That is a HIGH openssl denial of service via unbounded memory, fixed
-      upstream in 3.5.7-5.ph5 and present in openssl and openssl-libs on the old
-      pin. The scheduled CVE scan had been red on it for two fires, 22 and 23
-      August, and nothing else was failing. Same tag, same kubectl, newer build,
-      and the new digest reports no fixed HIGH or CRITICAL at all so it needs no
-      record in hack/image-cve-exceptions.txt.
+      Updated bitnami/kubectl:latest to fix CVE-2026-14456, a HIGH denial of service
+      in openssl and openssl-libs. kubectl is unchanged.
   - version: 1.0.3
     date: 2026-08-18
     notes: >-
-      Repin bitnami/kubectl:latest on the current digest. Same tag, same kubectl
-      v1.36.3, newer build. Clears the OS half outright, rpm-libs CVE-2026-44604
-      on PhotonOS, so this image needs no OS record at all, and takes the eight
-      Go 1.26.6 stdlib advisories with it. Vendored HIGH goes 12 to 6: five
-      x/net and one x/text in the kubectl and yq binaries, recorded in
-      hack/image-cve-exceptions.txt.
+      Updated bitnami/kubectl:latest. kubectl stays at v1.36.3. Fixes rpm-libs
+      CVE-2026-44604 and the eight Go 1.26.6 standard library advisories. Vendored
+      HIGH advisories drop from 12 to 6: five in x/net and one in x/text, in the
+      kubectl and yq binaries.
   - version: 1.0.2
     date: 2026-08-11
     notes: >-
-      Repin bitnami/kubectl:latest on the current digest. Same tag, same kubectl
-      v1.36.3, newer build. Clears the one fixable OS-package HIGH the old digest
-      carried, libacl CVE-2026-54369. The twelve vendored HIGH in the kubectl and
-      yq binaries are unchanged and recorded in hack/image-cve-exceptions.txt.
+      Updated bitnami/kubectl:latest. kubectl stays at v1.36.3. Fixes libacl
+      CVE-2026-54369. The twelve HIGH advisories in the kubectl and yq binaries
+      remain.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Repin bitnami/kubectl:latest on the current digest. Same tag, newer build.
-      Clears the four CRITICAL CVEs the old digest carried; twelve fixable HIGH
-      are still there.
+      Updated bitnami/kubectl:latest to a newer build of the same tag. Fixes the
+      four CRITICAL advisories in the old build. Twelve fixable HIGH advisories
+      remain.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

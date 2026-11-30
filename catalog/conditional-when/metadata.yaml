@@ -1,11 +1,11 @@
 id: conditional-when
-title: Conditional (when) gate
+title: Run a task only when a condition is true
 description: >-
-  Echoes a value only when a condition input is truthy, and is skipped otherwise.
+  Echo a value when the condition input is "true". The task is skipped otherwise.
 category: Approval
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.0
+version: 1.0.1
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -16,6 +16,10 @@ imageRefs:
   - busybox@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4  # busybox:1.38.0
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-07-16
     notes: Initial release.

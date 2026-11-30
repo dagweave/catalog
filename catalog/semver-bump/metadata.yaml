@@ -1,9 +1,8 @@
 id: semver-bump
 title: Bump a semantic version
 description: >-
-  Compute the next semantic version from a base version and a bump type
-  (major/minor/patch), exposing the result as an Argo output parameter for
-  downstream steps.
+  Compute the next semantic version from a base version and a bump type (major,
+  minor or patch), and expose it as an Argo output parameter for later tasks.
 category: CI/CD
 
 # This item's version. Bump it for any change to the template, schema or images.

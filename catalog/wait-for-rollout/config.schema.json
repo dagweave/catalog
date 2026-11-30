@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/wait-for-rollout/config.schema.json",
-  "title": "Wait for rollout",
+  "title": "Wait for a rollout to finish",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -10,23 +10,25 @@
     "kind": {
       "type": "string",
       "title": "Kind",
-      "description": "Rollout-capable kind: deployment, statefulset, or daemonset.",
+      "description": "Kind of workload: deployment, statefulset or daemonset.",
       "default": "deployment"
     },
     "name": {
       "type": "string",
       "title": "Name",
+      "description": "Name of the workload to wait for.",
       "minLength": 1
     },
     "namespace": {
       "type": "string",
       "title": "Namespace",
+      "description": "Namespace the workload is in.",
       "default": "default"
     },
     "timeout": {
       "type": "string",
       "title": "Timeout",
-      "description": "Max time to wait, e.g. 300s or 5m.",
+      "description": "Longest time to wait, such as 300s or 5m.",
       "default": "300s"
     }
   }

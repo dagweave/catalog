@@ -1,12 +1,12 @@
 id: webhook-post
-title: POST JSON to a webhook
+title: Post JSON to a webhook
 description: >-
-  POST a JSON payload to an arbitrary webhook URL, with an optional Authorization
-  header read from a Kubernetes Secret.
+  Send a JSON payload to a webhook URL with a POST request. An optional
+  Authorization header value comes from a Kubernetes Secret.
 category: HTTP
 
 # This item's version. Bump it for any change to the template, schema or images.
-version: 1.0.1
+version: 1.0.2
 
 # Oldest dagweave release that can read this item.
 minDagweaveVersion: 0.0.0
@@ -17,11 +17,15 @@ imageRefs:
   - curlimages/curl@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93  # curlimages/curl:8.23.0
 
 changelog:
+  - version: 1.0.2
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.1
     date: 2026-08-02
     notes: >-
-      Move curlimages/curl from 8.11.1 to 8.21.0. Fixable CRITICAL/HIGH drops
-      from 26 to 1.
+      Updated curlimages/curl from 8.11.1 to 8.21.0. Fixable CRITICAL/HIGH
+      advisories drop from 26 to 1.
   - version: 1.0.0
     date: 2026-07-17
     notes: Initial release.

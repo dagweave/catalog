@@ -1,17 +1,21 @@
 id: pg-vacuum-analyze
-title: Vacuum and analyze PostgreSQL
+title: Vacuum and analyze a PostgreSQL database
 description: >-
-  Reclaim dead space and refresh the planner's statistics on a PostgreSQL database, or
-  on the tables you list.
+  Reclaim dead space and refresh the planner's statistics on a PostgreSQL database,
+  or on the tables you list.
 category: Databases
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - cgr.dev/chainguard/postgres@sha256:4aa724d945a22daa5e231794793deb6edc6936b13ce03b8a1de4b2ec2d36cd79  # cgr.dev/chainguard/postgres:latest-dev
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

@@ -16,15 +16,15 @@
     },
     "ignore-daemonsets": {
       "type": "string",
-      "title": "Ignore daemonsets",
-      "description": "Set to \"true\" to leave DaemonSet pods in place, which drain refuses to do otherwise.",
+      "title": "Ignore DaemonSets",
+      "description": "Set to \"true\" to leave DaemonSet pods in place. Drain refuses to run on a node that has them otherwise.",
       "enum": ["true", "false"],
       "default": "true"
     },
     "delete-emptydir-data": {
       "type": "string",
-      "title": "Delete emptydir data",
-      "description": "Set to \"true\" to evict pods that keep data in an emptyDir volume, losing that data.",
+      "title": "Delete emptyDir data",
+      "description": "Set to \"true\" to evict pods that keep data in an emptyDir volume. The data is lost.",
       "enum": ["true", "false"],
       "default": "false"
     },

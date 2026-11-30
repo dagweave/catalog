@@ -1,17 +1,21 @@
 id: node-script
 title: Run a Node.js script
 description: >-
-  Run a Node.js script you paste in, in a working directory of your choice, after
+  Run a Node.js script you provide in a working directory you choose, after
   installing any npm packages you list.
 category: CI/CD
 
-version: 1.0.0
+version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
   - cgr.dev/chainguard/node@sha256:75ec75b4c465c7b4c7fe540cdd83e11d45d4f734bc89be49c6b88d8923d447b6  # cgr.dev/chainguard/node:latest-dev
 
 changelog:
+  - version: 1.0.1
+    date: 2026-11-30
+    notes: >-
+      Clearer parameter titles and descriptions. The template runs as before.
   - version: 1.0.0
     date: 2026-10-18
     notes: Initial release.

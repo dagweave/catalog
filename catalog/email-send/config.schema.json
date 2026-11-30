@@ -26,7 +26,7 @@
     "from": {
       "type": "string",
       "title": "From",
-      "description": "Envelope sender / From header address.",
+      "description": "Sender address, used as the envelope sender and the From header.",
       "examples": ["alerts@example.com"]
     },
     "smtp-host": {
@@ -49,13 +49,13 @@
     "password-secret-name": {
       "type": "string",
       "title": "Password secret name",
-      "description": "Name of the Kubernetes Secret in the run namespace holding the SMTP password.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds the SMTP password.",
       "default": "smtp-password"
     },
     "password-secret-key": {
       "type": "string",
       "title": "Password secret key",
-      "description": "Key within the Secret that holds the SMTP password.",
+      "description": "Key in that Secret that holds the SMTP password.",
       "default": "password"
     }
   }

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/dagweave/catalog/catalog/http-request-curl/config.schema.json",
-  "title": "HTTP request",
+  "title": "Send an HTTP request",
   "description": "Parameters for this item. Each key is one of the WorkflowTemplate's input parameters.",
   "type": "object",
   "additionalProperties": false,
@@ -41,19 +41,19 @@
     "content-type": {
       "type": "string",
       "title": "Content-Type",
-      "description": "Content-Type header value for the request.",
+      "description": "Value of the Content-Type header.",
       "default": "application/json"
     },
     "token-secret-name": {
       "type": "string",
       "title": "Token secret name",
-      "description": "Name of the Kubernetes Secret holding an optional bearer token. If the Secret is absent the Authorization header is omitted.",
+      "description": "Name of the Kubernetes Secret in the run namespace that holds an optional bearer token. If the Secret does not exist, the task sends no Authorization header.",
       "default": "http-bearer-token"
     },
     "token-secret-key": {
       "type": "string",
       "title": "Token secret key",
-      "description": "Key within the Secret that holds the bearer token.",
+      "description": "Key in that Secret that holds the bearer token.",
       "default": "token"
     }
   }
