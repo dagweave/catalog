@@ -3,6 +3,8 @@ title: Wait for a fixed duration
 description: >-
   Pause the workflow at an Argo suspend node for a fixed duration, then resume
   automatically.
+# Other words people search with.
+keywords: [sleep, delay, pause]
 category: Approval
 
 # This item's version. Bump it for any change to the template, schema or images.

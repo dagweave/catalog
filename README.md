@@ -14,12 +14,14 @@ here reaches dagweave only when dagweave moves its pin.
 catalog/<item-id>/
   template.yaml        the WorkflowTemplate; metadata.name is the item id
   metadata.yaml        title, description, category, version, minDagweaveVersion,
-                       imageRefs, optional localSupport, changelog
+                       imageRefs, optional keywords and localSupport, changelog
   config.schema.json   JSON Schema for the item's parameters, one property per
                        input parameter of the entrypoint template
   Dockerfile           only for an item whose image has to be built
   test/inputs.yaml     parameters and test tier for hack/verify-catalog.sh
   test/expected.yaml   the phase a full-tier run has to reach
+archive/<item-id>/      templates of versions older than this repository, one
+                       <version>.yaml each, so the site can still install them
 hack/                  the checks, the CVE scan and the test harness
 ```
 
@@ -46,6 +48,11 @@ image: curlimages/curl@sha256:3fb7e13e...
 `metadata.yaml` lists the same refs under `imageRefs`, and `make check` fails if the two
 files name different images, a ref has no digest, or the tag comment is missing. Without that
 comment Renovate cannot update the image.
+
+Prefer a tag with a version in it. The kubectl, python, node and postgres items run Chainguard
+images, which publish only `latest` and `latest-dev` for free and carry far fewer CVEs than
+the versioned alternatives. When the site is built, `hack/image-versions.sh` reads the version
+inside each image pinned under such a tag, and the item page shows it beside the tag.
 
 Most items run a public image as it is. An item gets a Dockerfile only when no public image
 has what it needs. `sql-to-s3` is the only one so far. The `publish-images` workflow builds

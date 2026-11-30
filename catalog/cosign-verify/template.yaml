@@ -5,7 +5,7 @@ metadata:
   labels:
     dagweave.io/catalog-item: cosign-verify
   annotations:
-    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-version: "1.0.2"
     dagweave.io/catalog-category: "CI/CD"
 spec:
   entrypoint: verify
@@ -38,8 +38,8 @@ spec:
           factor: "2"
           maxDuration: 2m
       container:
-        # cgr.dev/chainguard/cosign:latest
-        image: cgr.dev/chainguard/cosign@sha256:734bc5077f2ff5088fbd9ac1abf7273f5591189f6e031dc7aa5bdc5c7e9bc30b
+        # ghcr.io/sigstore/cosign/cosign:v3.1.6
+        image: ghcr.io/sigstore/cosign/cosign@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769
         command: [cosign]
         args:
           - verify

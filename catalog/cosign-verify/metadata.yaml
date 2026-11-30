@@ -5,13 +5,18 @@ description: >-
   has no valid signature from that key.
 category: CI/CD
 
-version: 1.0.1
+version: 1.0.2
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/cosign@sha256:734bc5077f2ff5088fbd9ac1abf7273f5591189f6e031dc7aa5bdc5c7e9bc30b  # cgr.dev/chainguard/cosign:latest
+  - ghcr.io/sigstore/cosign/cosign@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769  # ghcr.io/sigstore/cosign/cosign:v3.1.6
 
 changelog:
+  - version: 1.0.2
+    date: 2026-11-30
+    notes: >-
+      Runs the upstream sigstore cosign image, pinned at v3.1.6 instead of a
+      floating latest tag. Same cosign release as before.
   - version: 1.0.1
     date: 2026-11-30
     notes: >-

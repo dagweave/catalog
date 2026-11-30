@@ -3,6 +3,8 @@ title: Poll a URL until a condition holds
 description: >-
   Send GET requests to a URL until a jq condition over the JSON response is true, or
   fail after a maximum number of attempts.
+# Other words people search with.
+keywords: [loop, poll, retry, until]
 category: HTTP
 
 # This item's version. Bump it for any change to the template, schema or images.
