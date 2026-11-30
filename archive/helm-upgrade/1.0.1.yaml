@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: helm-upgrade
+  labels:
+    dagweave.io/catalog-item: helm-upgrade
+  annotations:
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Kubernetes Ops"
+spec:
+  entrypoint: upgrade
+  templates:
+    - name: upgrade
+      inputs:
+        parameters:
+          - name: release
+          # Chart reference: a chart name (with repo-url) or an oci:// / local path.
+          - name: chart
+          - name: namespace
+            default: default
+          # Inline values.yaml content applied with -f.
+          - name: values-inline
+            default: ""
+          # Chart repository URL, passed as --repo when set.
+          - name: repo-url
+            default: ""
+      container:
+        # alpine/helm:3.21.3
+        image: alpine/helm@sha256:35da09ba0716fc7c3cd63b6b31ee380a9c7662e95f29ab0e4ae962420afd315b
+        command: [sh, -c]
+        # helm upgrade --install (idempotent) against the in-cluster
+        # serviceAccount. Optional --repo and inline values file.
+        args:
+          - |
+            set -eu
+            set --
+            if [ -n "${REPO_URL}" ]; then set -- "$@" --repo "${REPO_URL}"; fi
+            if [ -n "${VALUES}" ]; then
+              printf '%s' "${VALUES}" > /tmp/values.yaml
+              set -- "$@" -f /tmp/values.yaml
+            fi
+            helm upgrade --install "${RELEASE}" "${CHART}" \
+              --namespace "${NAMESPACE}" --create-namespace "$@"
+        env:
+          - name: RELEASE
+            value: "{{inputs.parameters.release}}"
+          - name: CHART
+            value: "{{inputs.parameters.chart}}"
+          - name: NAMESPACE
+            value: "{{inputs.parameters.namespace}}"
+          - name: VALUES
+            value: "{{inputs.parameters.values-inline}}"
+          - name: REPO_URL
+            value: "{{inputs.parameters.repo-url}}"

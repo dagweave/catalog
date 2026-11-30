@@ -1,0 +1,64 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: git-clone
+  labels:
+    dagweave.io/catalog-item: git-clone
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Git Ops"
+spec:
+  entrypoint: clone
+  templates:
+    - name: clone
+      inputs:
+        parameters:
+          - name: repo-url
+          # Branch or tag to clone (shallow clone requires a named ref).
+          - name: ref
+            default: main
+          - name: depth
+            default: "1"
+          - name: path
+            default: /work
+          - name: secret-name
+            default: git-credentials
+          - name: username-key
+            default: username
+          - name: password-key
+            default: password
+      container:
+        # alpine/git:2.45.2
+        image: alpine/git@sha256:16ad8e788e1d3b0c30f18da8dde5c0ace3b187445a62d8af893b003ca1e70592
+        command: [sh, -c]
+        # Minimal shallow clone: a single --depth clone of one ref, nothing else.
+        args:
+          - |
+            set -eu
+            if [ -n "${GIT_USERNAME:-}" ]; then
+              git config --global credential.helper \
+                '!f() { echo "username=${GIT_USERNAME}"; echo "password=${GIT_PASSWORD}"; }; f'
+            fi
+            git clone --depth "${DEPTH}" --branch "${REF}" "${REPO_URL}" "${DEST}"
+            git -C "${DEST}" log --oneline -1
+        env:
+          - name: REPO_URL
+            value: "{{inputs.parameters.repo-url}}"
+          - name: REF
+            value: "{{inputs.parameters.ref}}"
+          - name: DEPTH
+            value: "{{inputs.parameters.depth}}"
+          - name: DEST
+            value: "{{inputs.parameters.path}}"
+          - name: GIT_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.secret-name}}"
+                key: "{{inputs.parameters.username-key}}"
+                optional: true
+          - name: GIT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.secret-name}}"
+                key: "{{inputs.parameters.password-key}}"
+                optional: true

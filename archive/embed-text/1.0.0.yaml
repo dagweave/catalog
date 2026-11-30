@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: embed-text
+  labels:
+    dagweave.io/catalog-item: embed-text
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "ML / AI"
+spec:
+  entrypoint: embed
+  templates:
+    - name: embed
+      inputs:
+        parameters:
+          # Base URL of an OpenAI-compatible API. The item POSTs to
+          # <base-url>/v1/embeddings.
+          - name: base-url
+            default: https://api.openai.com
+          # Embedding model identifier understood by the target endpoint.
+          - name: model
+          # The text to embed.
+          - name: input-text
+          # Name/key of a Kubernetes Secret holding the API key (sent as a bearer).
+          - name: api-key-secret-name
+            default: embeddings-api-key
+          - name: api-key-secret-key
+            default: api-key
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # dwdraju/alpine-curl-jq:latest — provides sh, curl and jq.
+        image: dwdraju/alpine-curl-jq@sha256:eb00b3d4864c03814885a1c15ed1f5b2b569ca102ad4d02c27d582affb4fd6b1
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell.
+        # jq assembles the {model, input} body with --arg so text containing quotes
+        # or newlines is escaped correctly, then the raw JSON response (with the
+        # embedding vector) is echoed for a downstream step to consume.
+        args:
+          - |
+            set -eu
+            BODY=$(jq -cn --arg m "${MODEL}" --arg i "${INPUT_TEXT}" \
+              '{model: $m, input: $i}')
+            curl -sSf -X POST "${BASE_URL}/v1/embeddings" \
+              -H "Content-Type: application/json" \
+              -H "Authorization: Bearer ${API_KEY}" \
+              --data-raw "${BODY}"
+        env:
+          - name: BASE_URL
+            value: "{{inputs.parameters.base-url}}"
+          - name: MODEL
+            value: "{{inputs.parameters.model}}"
+          - name: INPUT_TEXT
+            value: "{{inputs.parameters.input-text}}"
+          - name: API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.api-key-secret-name}}"
+                key: "{{inputs.parameters.api-key-secret-key}}"

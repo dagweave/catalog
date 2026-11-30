@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: scale-deployment
+  labels:
+    dagweave.io/catalog-item: scale-deployment
+  annotations:
+    dagweave.io/catalog-version: "1.0.4"
+    dagweave.io/catalog-category: "Kubernetes"
+spec:
+  entrypoint: scale
+  templates:
+    - name: scale
+      inputs:
+        parameters:
+          - name: name
+          - name: namespace
+            default: default
+          - name: replicas
+            default: "1"
+      container:
+        # bitnami/kubectl:latest
+        image: bitnami/kubectl@sha256:b29d8c1665b70817259ceecaea16ab27aab6368b48daf485d19436c809067492
+        command: [sh, -c]
+        # Scales a Deployment to N replicas using the in-cluster serviceAccount.
+        args:
+          - |
+            set -eu
+            kubectl scale deployment "${NAME}" -n "${NAMESPACE}" --replicas="${REPLICAS}"
+        env:
+          - name: NAME
+            value: "{{inputs.parameters.name}}"
+          - name: NAMESPACE
+            value: "{{inputs.parameters.namespace}}"
+          - name: REPLICAS
+            value: "{{inputs.parameters.replicas}}"

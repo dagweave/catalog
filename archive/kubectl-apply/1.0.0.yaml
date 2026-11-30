@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: kubectl-apply
+  labels:
+    dagweave.io/catalog-item: kubectl-apply
+  annotations:
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Kubernetes Ops"
+spec:
+  entrypoint: apply
+  templates:
+    - name: apply
+      inputs:
+        parameters:
+          # Inline manifest YAML to apply. Used when manifest-path is blank.
+          - name: manifest
+            default: ""
+          # Path to a manifest file to apply instead of the inline manifest.
+          - name: manifest-path
+            default: ""
+          - name: namespace
+            default: default
+      container:
+        # bitnami/kubectl:latest
+        image: bitnami/kubectl@sha256:558420daf32bbc382e3e9af4537f4073085b336ddd47399a3b70e70087115978
+        command: [sh, -c]
+        # Applies against the cluster using the pod's in-cluster serviceAccount.
+        # Prefers manifest-path when set, otherwise pipes the inline manifest.
+        args:
+          - |
+            set -eu
+            if [ -n "${MANIFEST_PATH}" ]; then
+              kubectl apply -n "${NAMESPACE}" -f "${MANIFEST_PATH}"
+            else
+              printf '%s' "${MANIFEST}" | kubectl apply -n "${NAMESPACE}" -f -
+            fi
+        env:
+          - name: MANIFEST
+            value: "{{inputs.parameters.manifest}}"
+          - name: MANIFEST_PATH
+            value: "{{inputs.parameters.manifest-path}}"
+          - name: NAMESPACE
+            value: "{{inputs.parameters.namespace}}"

@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: bigquery-query
+  labels:
+    dagweave.io/catalog-item: bigquery-query
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.2"
+    dagweave.io/catalog-category: "Databases"
+spec:
+  entrypoint: query
+  templates:
+    - name: query
+      inputs:
+        parameters:
+          # The Standard SQL query to run.
+          - name: query
+          # GCP project to bill the query to.
+          - name: project
+          # Name of the Kubernetes Secret holding a GCP service-account key JSON.
+          # Defaults let a user leave them blank in the Inspector.
+          - name: credentials-secret-name
+            default: gcp-service-account
+          - name: credentials-secret-key
+            default: key.json
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # google/cloud-sdk:slim (ships the bq CLI)
+        image: google/cloud-sdk@sha256:570dc7ce2876a2810dbf80f1d2520c1654aa218a7f1347715243a79c98d166ae
+        command: [sh, -c]
+        # The query and project are passed as env vars (below), never interpolated
+        # into the shell, so a query with quotes or shell metacharacters is safe. The
+        # service-account key comes from the Secret via the GOOGLE_CREDENTIALS env var
+        # and is written to a file so gcloud can activate it; --use_legacy_sql=false
+        # selects Standard SQL.
+        args:
+          - |
+            set -eu
+            umask 077
+            printf '%s' "$GOOGLE_CREDENTIALS" > /tmp/key.json
+            gcloud auth activate-service-account --key-file=/tmp/key.json --quiet
+            bq --project_id="$PROJECT" query --use_legacy_sql=false "$QUERY"
+        env:
+          - name: QUERY
+            value: "{{inputs.parameters.query}}"
+          - name: PROJECT
+            value: "{{inputs.parameters.project}}"
+          - name: GOOGLE_CREDENTIALS
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.credentials-secret-name}}"
+                key: "{{inputs.parameters.credentials-secret-key}}"

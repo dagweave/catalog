@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: docker-build-push
+  labels:
+    dagweave.io/catalog-item: docker-build-push
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "CI / CD"
+spec:
+  entrypoint: build
+  # The registry credentials are mounted as a Docker config.json at /kaniko/.docker,
+  # which is where Kaniko looks for auth. The Secret is a standard
+  # kubernetes.io/dockerconfigjson (or any Secret whose key holds a Docker config).
+  volumes:
+    - name: docker-config
+      secret:
+        secretName: "{{inputs.parameters.docker-config-secret-name}}"
+        items:
+          - key: "{{inputs.parameters.docker-config-secret-key}}"
+            path: config.json
+  templates:
+    - name: build
+      inputs:
+        parameters:
+          # Build context: a git URL (e.g. git://github.com/org/repo.git#refs/heads/main)
+          # or a path Kaniko can read.
+          - name: context
+          # Path to the Dockerfile, relative to the context.
+          - name: dockerfile
+            default: Dockerfile
+          # Fully-qualified destination image reference to push (registry/repo:tag).
+          - name: destination
+          # Name of the Kubernetes Secret holding the registry Docker config.json.
+          # Defaults let a user leave them blank in the Inspector.
+          - name: docker-config-secret-name
+            default: docker-config
+          - name: docker-config-secret-key
+            default: .dockerconfigjson
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # gcr.io/kaniko-project/executor:v1.23.2
+        image: gcr.io/kaniko-project/executor@sha256:9e69fd4330ec887829c780f5126dd80edc663df6def362cd22e79bcdf00ac53f
+        # Kaniko is a distroless image with no shell, so the parameters are passed as
+        # distinct argv entries (never concatenated into a shell string). This is
+        # injection-safe for the same reason the other items pass values via env: no
+        # value is ever handed to a shell to re-parse.
+        command: ["/kaniko/executor"]
+        args:
+          - "--context={{inputs.parameters.context}}"
+          - "--dockerfile={{inputs.parameters.dockerfile}}"
+          - "--destination={{inputs.parameters.destination}}"
+        volumeMounts:
+          - name: docker-config
+            mountPath: /kaniko/.docker

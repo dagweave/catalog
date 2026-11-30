@@ -1,0 +1,107 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sql-to-s3
+  labels:
+    dagweave.io/catalog-item: sql-to-s3
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Data / ETL"
+spec:
+  entrypoint: export
+  templates:
+    - name: export
+      inputs:
+        parameters:
+          # SQL query to run against the Postgres database.
+          - name: query
+          # Target S3 bucket and key for the CSV result (no s3:// prefix on bucket).
+          - name: bucket
+          - name: key
+          # AWS region of the bucket.
+          - name: region
+            default: us-east-1
+          # Name of the Kubernetes Secret holding the Postgres connection string
+          # (DSN / libpq URL), plus the key within it.
+          - name: db-secret-name
+            default: postgres-credentials
+          - name: db-secret-key
+            default: connection-string
+          # Name of the Kubernetes Secret holding the AWS credentials, plus the keys
+          # within it. Defaults let a user leave them blank in the Inspector.
+          - name: aws-secret-name
+            default: aws-credentials
+          - name: aws-access-key-id-key
+            default: access-key-id
+          - name: aws-secret-access-key-key
+            default: secret-access-key
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # python:3.13-slim
+        #
+        # The one item in the catalog whose base cannot run it: it needs a Postgres
+        # driver and an S3 client, and this image has neither, so both are installed
+        # at run time from PyPI. Pinned versions, because a digest that freezes the
+        # image while the code inside it floats is a digest that promises nothing.
+        # ./Dockerfile is where that install belongs and where it goes once
+        # ghcr.io/dagweave/catalog/sql-to-s3 is published and public; keep the two
+        # version pins in step until then. See docs/adr/0001.
+        image: python@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91
+        command: [sh, -c]
+        # The quoted heredoc (<<'PY') passes the program to python literally — no
+        # shell expansion — and every user value (query, bucket, key, credentials)
+        # is read from an env var via os.environ, never interpolated into code.
+        args:
+          - |
+            set -eu
+            pip install --quiet --no-cache-dir psycopg2-binary==2.9.12 boto3==1.43.68
+            python - <<'PY'
+            import os, csv, io, boto3, psycopg2
+            conn = psycopg2.connect(os.environ["DATABASE_DSN"])
+            cur = conn.cursor()
+            cur.execute(os.environ["SQL_QUERY"])
+            buf = io.StringIO()
+            w = csv.writer(buf)
+            if cur.description:
+                w.writerow([d[0] for d in cur.description])
+                for row in cur:
+                    w.writerow(row)
+            cur.close()
+            conn.close()
+            body = buf.getvalue().encode("utf-8")
+            boto3.client("s3").put_object(
+                Bucket=os.environ["S3_BUCKET"],
+                Key=os.environ["S3_KEY"],
+                Body=body,
+            )
+            print("OK: wrote %d bytes to s3://%s/%s" % (
+                len(body), os.environ["S3_BUCKET"], os.environ["S3_KEY"]))
+            PY
+        env:
+          - name: SQL_QUERY
+            value: "{{inputs.parameters.query}}"
+          - name: S3_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: S3_KEY
+            value: "{{inputs.parameters.key}}"
+          - name: AWS_DEFAULT_REGION
+            value: "{{inputs.parameters.region}}"
+          - name: DATABASE_DSN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.db-secret-name}}"
+                key: "{{inputs.parameters.db-secret-key}}"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-access-key-id-key}}"
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-secret-access-key-key}}"

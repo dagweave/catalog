@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: telegram-send
+  labels:
+    dagweave.io/catalog-item: telegram-send
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Notifications / Alerts"
+spec:
+  entrypoint: send
+  templates:
+    - name: send
+      inputs:
+        parameters:
+          # Target chat: a numeric chat ID or an @channelusername.
+          - name: chat-id
+          # The message text to send.
+          - name: text
+          # Name/key of the Kubernetes Secret in the run namespace holding the
+          # Telegram bot token. Defaults let a user leave them blank in the Inspector.
+          - name: bot-token-secret-name
+            default: telegram-bot-token
+          - name: bot-token-secret-key
+            default: token
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # curlimages/curl:8.11.1
+        image: curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a text containing quotes or shell metacharacters is safe. The Telegram
+        # Bot API accepts form-encoded params, and --data-urlencode escapes them, so
+        # no jq / JSON assembly is needed. The bot token is expanded only as a single
+        # URL argument (never re-parsed by the shell).
+        args:
+          - |
+            set -eu
+            curl -sSf -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${CHAT_ID}" \
+              --data-urlencode "text=${TEXT}"
+        env:
+          - name: CHAT_ID
+            value: "{{inputs.parameters.chat-id}}"
+          - name: TEXT
+            value: "{{inputs.parameters.text}}"
+          - name: BOT_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.bot-token-secret-name}}"
+                key: "{{inputs.parameters.bot-token-secret-key}}"

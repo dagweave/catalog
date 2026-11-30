@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: csv-validate
+  labels:
+    dagweave.io/catalog-item: csv-validate
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "Data / ETL"
+spec:
+  entrypoint: validate
+  templates:
+    - name: validate
+      inputs:
+        parameters:
+          # The CSV document to validate, as a string (header row required).
+          - name: csv-content
+          # Comma-separated list of column names that must be present in the header.
+          - name: required-columns
+            default: ""
+          # Minimum number of data rows the CSV must contain (0 = no minimum).
+          - name: min-rows
+            default: "0"
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # python:3.13-slim
+        image: python@sha256:6771159cd4fa5d9bba1258caf0b82e6b73458c694d178ad97c5e925c2d0e1a91
+        # The script is a static program; all user values arrive via env vars
+        # (read with os.environ), never interpolated into code or a shell.
+        command: [python, -c]
+        args:
+          - |
+            import csv, io, os, sys
+            content = os.environ["CSV_CONTENT"]
+            required = [c.strip() for c in os.environ.get("REQUIRED_COLUMNS", "").split(",") if c.strip()]
+            min_rows = int(os.environ.get("MIN_ROWS", "0") or "0")
+            reader = csv.reader(io.StringIO(content))
+            try:
+                header = [h.strip() for h in next(reader)]
+            except StopIteration:
+                print("FAIL: CSV is empty (no header row)", file=sys.stderr)
+                sys.exit(1)
+            missing = [c for c in required if c not in header]
+            if missing:
+                print("FAIL: missing required columns: " + ", ".join(missing), file=sys.stderr)
+                sys.exit(1)
+            rows = sum(1 for _ in reader)
+            if rows < min_rows:
+                print("FAIL: expected at least %d data rows, found %d" % (min_rows, rows), file=sys.stderr)
+                sys.exit(1)
+            print("OK: %d columns, %d data rows; all %d required columns present" % (len(header), rows, len(required)))
+        env:
+          - name: CSV_CONTENT
+            value: "{{inputs.parameters.csv-content}}"
+          - name: REQUIRED_COLUMNS
+            value: "{{inputs.parameters.required-columns}}"
+          - name: MIN_ROWS
+            value: "{{inputs.parameters.min-rows}}"

@@ -1,0 +1,65 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: mysql-query
+  labels:
+    dagweave.io/catalog-item: mysql-query
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Databases"
+spec:
+  entrypoint: query
+  templates:
+    - name: query
+      inputs:
+        parameters:
+          # The SQL query to run.
+          - name: query
+          # MySQL server host.
+          - name: host
+          # MySQL server port.
+          - name: port
+            default: "3306"
+          # Database name to connect to.
+          - name: database
+          # User to authenticate as.
+          - name: user
+          # Name of the Kubernetes Secret holding the user's password. Defaults let a
+          # user leave them blank in the Inspector.
+          - name: password-secret-name
+            default: mysql-password
+          - name: password-secret-key
+            default: password
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # mysql:8
+        image: mysql@sha256:24989179f58856db763f418010c1169fecc944e3ec1ea7e921572d83eb070f70
+        command: [sh, -c]
+        # Connection values and the query are passed as env vars (below), never
+        # interpolated into the shell, so a query containing quotes or shell
+        # metacharacters is safe. The mysql client reads the password from MYSQL_PWD,
+        # so it never appears on the command line.
+        args:
+          - |
+            set -eu
+            mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" -e "$QUERY" "$DB_NAME"
+        env:
+          - name: DB_HOST
+            value: "{{inputs.parameters.host}}"
+          - name: DB_PORT
+            value: "{{inputs.parameters.port}}"
+          - name: DB_NAME
+            value: "{{inputs.parameters.database}}"
+          - name: DB_USER
+            value: "{{inputs.parameters.user}}"
+          - name: QUERY
+            value: "{{inputs.parameters.query}}"
+          - name: MYSQL_PWD
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.password-secret-name}}"
+                key: "{{inputs.parameters.password-secret-key}}"

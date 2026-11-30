@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: wait-for-rollout
+  labels:
+    dagweave.io/catalog-item: wait-for-rollout
+  annotations:
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Kubernetes Ops"
+spec:
+  entrypoint: wait
+  templates:
+    - name: wait
+      inputs:
+        parameters:
+          # Rollout-capable kind: deployment, statefulset, or daemonset.
+          - name: kind
+            default: deployment
+          - name: name
+          - name: namespace
+            default: default
+          # Max time to wait, e.g. 300s or 5m.
+          - name: timeout
+            default: 300s
+      container:
+        # bitnami/kubectl:latest
+        image: bitnami/kubectl@sha256:9e369df7ab3386b736d162348f167bcc02cb4ba3f5203e9151be854437d6e0af
+        command: [sh, -c]
+        # Blocks until the rollout completes or the timeout elapses, using the
+        # in-cluster serviceAccount.
+        args:
+          - |
+            set -eu
+            kubectl rollout status "${KIND}/${NAME}" -n "${NAMESPACE}" --timeout="${TIMEOUT}"
+        env:
+          - name: KIND
+            value: "{{inputs.parameters.kind}}"
+          - name: NAME
+            value: "{{inputs.parameters.name}}"
+          - name: NAMESPACE
+            value: "{{inputs.parameters.namespace}}"
+          - name: TIMEOUT
+            value: "{{inputs.parameters.timeout}}"

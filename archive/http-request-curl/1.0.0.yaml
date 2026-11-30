@@ -1,0 +1,74 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: http-request-curl
+  labels:
+    dagweave.io/catalog-item: http-request-curl
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.0"
+    dagweave.io/catalog-category: "HTTP / API"
+spec:
+  entrypoint: request
+  templates:
+    - name: request
+      inputs:
+        parameters:
+          # HTTP method (GET, POST, PUT, PATCH, DELETE, ...).
+          - name: method
+            default: GET
+          # Absolute request URL.
+          - name: url
+          # Optional request body. Sent with --data-raw when non-empty.
+          - name: body
+            default: ""
+          # Content-Type header value for the request.
+          - name: content-type
+            default: application/json
+          # Name/key of a Kubernetes Secret holding a bearer token. Optional: if the
+          # Secret or key is absent the Authorization header is simply omitted.
+          - name: token-secret-name
+            default: http-bearer-token
+          - name: token-secret-key
+            default: token
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # curlimages/curl:8.11.1
+        image: curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a URL or body containing quotes or shell metacharacters is safe. The
+        # optional bearer token and body are appended via positional params so a
+        # blank value never leaks a stray flag into the curl invocation.
+        args:
+          - |
+            set -eu
+            if [ -n "${BEARER_TOKEN:-}" ]; then
+              set -- -H "Authorization: Bearer ${BEARER_TOKEN}"
+            else
+              set --
+            fi
+            if [ -n "${BODY}" ]; then
+              set -- "$@" --data-raw "${BODY}"
+            fi
+            curl -sSf -X "${METHOD}" "${URL}" \
+              -H "Content-Type: ${CONTENT_TYPE}" \
+              "$@"
+        env:
+          - name: METHOD
+            value: "{{inputs.parameters.method}}"
+          - name: URL
+            value: "{{inputs.parameters.url}}"
+          - name: BODY
+            value: "{{inputs.parameters.body}}"
+          - name: CONTENT_TYPE
+            value: "{{inputs.parameters.content-type}}"
+          - name: BEARER_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.token-secret-name}}"
+                key: "{{inputs.parameters.token-secret-key}}"
+                optional: true

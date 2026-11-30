@@ -1,0 +1,68 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: s3-download
+  labels:
+    dagweave.io/catalog-item: s3-download
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.1"
+    dagweave.io/catalog-category: "Object Storage"
+spec:
+  entrypoint: download
+  templates:
+    - name: download
+      inputs:
+        parameters:
+          # Source S3 bucket name (no s3:// prefix).
+          - name: bucket
+          # Object key to download from the bucket.
+          - name: key
+          # Local path to write the downloaded object to.
+          - name: dest-path
+          # AWS region of the bucket.
+          - name: region
+            default: us-east-1
+          # Name of the Kubernetes Secret in the run namespace holding the AWS
+          # credentials, plus the keys within it. Defaults let a user leave them
+          # blank in the Inspector.
+          - name: aws-secret-name
+            default: aws-credentials
+          - name: aws-access-key-id-key
+            default: access-key-id
+          - name: aws-secret-access-key-key
+            default: secret-access-key
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # amazon/aws-cli:2.36.14
+        image: amazon/aws-cli@sha256:72180b996fad939e764434d9a69a9512ed699a061cd5db198feeb2e9533fd750
+        command: [sh, -c]
+        # Values are passed as env vars (below), never interpolated into the shell,
+        # so a bucket/key containing shell metacharacters is safe; each $VAR is
+        # referenced double-quoted.
+        args:
+          - |
+            set -eu
+            aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" "${DEST_PATH}"
+        env:
+          - name: S3_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: S3_KEY
+            value: "{{inputs.parameters.key}}"
+          - name: DEST_PATH
+            value: "{{inputs.parameters.dest-path}}"
+          - name: AWS_DEFAULT_REGION
+            value: "{{inputs.parameters.region}}"
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-access-key-id-key}}"
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.aws-secret-name}}"
+                key: "{{inputs.parameters.aws-secret-access-key-key}}"

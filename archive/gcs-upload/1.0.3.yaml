@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: gcs-upload
+  labels:
+    dagweave.io/catalog-item: gcs-upload
+  annotations:
+    # The catalog semver this manifest was authored at. The dagweave app records
+    # (catalog-item-id, semver) -> content-hash -> base-vN when it mints the tenant
+    # cluster name via ResolveOrMint. Keep in sync with metadata.yaml `version`.
+    dagweave.io/catalog-version: "1.0.3"
+    dagweave.io/catalog-category: "Object Storage"
+spec:
+  entrypoint: upload
+  templates:
+    - name: upload
+      inputs:
+        parameters:
+          # Target GCS bucket name (no gs:// prefix).
+          - name: bucket
+          # Destination object name within the bucket.
+          - name: object
+          # Local path of the file to upload.
+          - name: source-path
+          # Name of the Kubernetes Secret holding the GCP service-account JSON key,
+          # plus the key within it. Defaults let a user leave them blank in the
+          # Inspector.
+          - name: gcp-secret-name
+            default: gcp-credentials
+          - name: gcp-secret-key
+            default: key.json
+      container:
+        # Pinned by digest per the catalog convention: an image rebuild can never
+        # silently change the behaviour of an already-released item version.
+        # google/cloud-sdk:slim
+        image: google/cloud-sdk@sha256:11901dc1a8e6da464f2a7259d503166ab7c55092dbc41373b65c7c676ff6f8f4
+        command: [sh, -c]
+        # The service-account key arrives as an env var (never interpolated into the
+        # shell), is written to a private temp file, and gcloud activates it before
+        # gsutil runs. Bucket/object/source are passed as env too and referenced
+        # double-quoted, so metacharacters are safe.
+        args:
+          - |
+            set -eu
+            umask 077
+            printf '%s' "${GOOGLE_CREDENTIALS_JSON}" > /tmp/gcp-key.json
+            gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+            gsutil cp "${SOURCE_PATH}" "gs://${GCS_BUCKET}/${GCS_OBJECT}"
+        env:
+          - name: GCS_BUCKET
+            value: "{{inputs.parameters.bucket}}"
+          - name: GCS_OBJECT
+            value: "{{inputs.parameters.object}}"
+          - name: SOURCE_PATH
+            value: "{{inputs.parameters.source-path}}"
+          - name: GOOGLE_CREDENTIALS_JSON
+            valueFrom:
+              secretKeyRef:
+                name: "{{inputs.parameters.gcp-secret-name}}"
+                key: "{{inputs.parameters.gcp-secret-key}}"
