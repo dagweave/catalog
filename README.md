@@ -127,4 +127,4 @@ All of it runs on GitHub Actions:
 
 ## Licence
 
-Apache 2.0. See [LICENSE](LICENSE). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+GNU Affero General Public License, version 3. See [LICENSE](LICENSE). Contributors sign the [CLA](CLA.md) in their first pull request. To report a vulnerability, see [SECURITY.md](SECURITY.md).
