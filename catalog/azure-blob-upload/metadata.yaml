@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - mcr.microsoft.com/azure-cli@sha256:cf40cc2f8895161698cfb16aec989c60250e66c105b57752b30a20d87d515963  # mcr.microsoft.com/azure-cli:2.93.0
+  - mcr.microsoft.com/azure-cli@sha256:0bcd21fe0c494530e7fb9fdef3f9f848b1802d7f58b9111345256b2c5f7ff9e0  # mcr.microsoft.com/azure-cli:2.94.0
 
 changelog:
   - version: 1.0.3
