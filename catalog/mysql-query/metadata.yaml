@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00  # mysql:8
+  - mysql@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5  # mysql:8
 
 changelog:
   - version: 1.0.3

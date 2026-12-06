@@ -24,7 +24,7 @@ spec:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # node:26-alpine is a general toolchain image. The item runs whatever test
         # command it is given, in any language.
-        image: node@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+        image: node@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
         command: [sh, -c]
         # The work-dir and test-command are passed as env vars (below), never
         # interpolated from Argo into the shell, so they carry no injection risk. Running the

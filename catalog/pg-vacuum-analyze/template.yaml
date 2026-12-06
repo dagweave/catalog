@@ -35,7 +35,7 @@ spec:
           maxDuration: 2m
       container:
         # cgr.dev/chainguard/postgres:latest-dev
-        image: cgr.dev/chainguard/postgres@sha256:4aa724d945a22daa5e231794793deb6edc6936b13ce03b8a1de4b2ec2d36cd79
+        image: cgr.dev/chainguard/postgres@sha256:59b80b3c01eb9ceb2a52c6ec6e251f8bf883eb4f54a98ea003d2f6b82db12a1d
         command: [sh, -c]
         args:
           - |

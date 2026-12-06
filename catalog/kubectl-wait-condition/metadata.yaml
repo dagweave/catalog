@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/kubectl@sha256:0ee16863b8ddd2bb9be349c13e750f47941109ad5e1f09c31ce6edc4c057bc7e  # cgr.dev/chainguard/kubectl:latest-dev
+  - cgr.dev/chainguard/kubectl@sha256:f391c3bf0abdee819ed875f42ef4dbc30a15b6f489b111f7870cb7b5911e8814  # cgr.dev/chainguard/kubectl:latest-dev
 
 localSupport:
   status: unsupported
