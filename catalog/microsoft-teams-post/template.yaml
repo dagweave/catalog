@@ -27,7 +27,7 @@ spec:
         # python:3.15-alpine builds the JSON body a Teams incoming webhook expects with
         # json.dumps, which escapes quotes, newlines and control characters in the
         # message, and sends it with urllib, so no other image is needed.
-        image: python@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+        image: python@sha256:93eab76ffab2e66f6de1d23462282416ab6f0d99938f18d5f2d2ba4fc3845b23
         command: [python3, -c]
         # Values arrive as env vars (below), never interpolated into the program
         # source, so a message with any content is safe.

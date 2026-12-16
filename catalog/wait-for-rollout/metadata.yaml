@@ -10,7 +10,7 @@ version: 1.0.7
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - bitnami/kubectl@sha256:2e3118eead7cc4090a4a682f39b6532e8788955b3560e24694255d5bf6760e07  # bitnami/kubectl:latest
+  - bitnami/kubectl@sha256:0f8dfc72d1fd8731347148ad1cb821c5053af1defea41d1500b37e5af9d61316  # bitnami/kubectl:latest
 
 # Written again as dagweave.io/local-support annotations on the entrypoint template.
 localSupport:

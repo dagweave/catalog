@@ -39,7 +39,7 @@ spec:
               path: /tmp/backup-name
       container:
         # cgr.dev/chainguard/kubectl:latest-dev
-        image: cgr.dev/chainguard/kubectl@sha256:0ee16863b8ddd2bb9be349c13e750f47941109ad5e1f09c31ce6edc4c057bc7e
+        image: cgr.dev/chainguard/kubectl@sha256:8605e423fa0c84e615f23478557b6ef4ce8a057cf364b60435859ab38e02acc8
         command: [sh, -c]
         args:
           - |
