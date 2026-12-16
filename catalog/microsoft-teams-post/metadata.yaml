@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image (python stdlib json + urllib) and needs no custom build.
 imageRefs:
-  - python@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd  # python:3.15-alpine
+  - python@sha256:93eab76ffab2e66f6de1d23462282416ab6f0d99938f18d5f2d2ba4fc3845b23  # python:3.15-alpine
 
 changelog:
   - version: 1.0.1

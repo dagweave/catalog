@@ -34,8 +34,8 @@ spec:
           factor: "2"
           maxDuration: 2m
       container:
-        # alpine/openssl:3.5.9
-        image: alpine/openssl@sha256:b5d60ce9b9a318fa4efda9b0cd2111fa1e536342072885e8e2ce37c40f653ed9
+        # alpine/openssl:3.5.10
+        image: alpine/openssl@sha256:5a8034c63380257ea9aa9b7e3f34a0c3a454103cadc1ac5f401a11ead041736c
         command: [sh, -c]
         args:
           - |

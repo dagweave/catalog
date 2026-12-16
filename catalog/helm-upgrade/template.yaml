@@ -33,8 +33,8 @@ spec:
           - name: repo-url
             default: ""
       container:
-        # alpine/helm:3.22.1
-        image: alpine/helm@sha256:8191701ad1f82ee3695c87211fcbfe6d7b1bb7df92ac1c8de9ccdb0995a6a2c1
+        # alpine/helm:3.22.2
+        image: alpine/helm@sha256:2dba0a1e8a094be67eeb5e816998dcf21d7ca3b717382f85a14263824bcc2cca
         command: [sh, -c]
         # helm upgrade --install (idempotent) against the in-cluster
         # serviceAccount. Optional --repo and inline values file.

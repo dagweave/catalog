@@ -25,7 +25,7 @@ spec:
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # python:3.15-slim
-        image: python@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
+        image: python@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d
         # The script is a static program; all user values arrive via env vars
         # (read with os.environ), never interpolated into code or a shell.
         command: [python, -c]
