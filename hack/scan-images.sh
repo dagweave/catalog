@@ -11,7 +11,13 @@
 # A digest with no record of its own is carried when its IDs all sit inside a live, ID-naming
 # record on another digest of the same repository. --print-carried writes the
 # record lines that would make those carries real, so main's file stays the source of truth.
-# Usage: hack/scan-images.sh [--print-carried] [image-ref ...]   Env: CATALOG_DIR EXCEPTIONS SEVERITY IGNORE_UNFIXED TRIVY_TIMEOUT
+# A finding that fails only for want of a record, and that only a publisher rebuild can clear, warns
+# as REBUILD-ONLY instead. That is a half whose ref is the head of its tag, with no newer tag in its
+# major and, in a branch run, no ID its old digest lacked. Anything a change here could clear
+# (a repin, a newer tag, a pin behind its tag, a bump that adds findings) still fails.
+# --print-carried also writes a 90-day record for each REBUILD-ONLY half, for the records job to propose.
+# Usage: hack/scan-images.sh [--print-carried] [image-ref ...]
+# Env: CATALOG_DIR EXCEPTIONS SEVERITY IGNORE_UNFIXED TRIVY_TIMEOUT OLD_REFS (space-separated digests a branch replaced)
 set -uo pipefail
 
 # --- config ------------------------------------------------------------------
@@ -25,6 +31,8 @@ IGNORE_UNFIXED="${IGNORE_UNFIXED:-1}"
 TRIVY_TIMEOUT="${TRIVY_TIMEOUT:-30m}"
 # How many days before a review date the run starts warning about it.
 REVIEW_WARN_DAYS=30
+# Review window for the records written for REBUILD-ONLY halves.
+REBUILD_DAYS=90
 # A full sweep uses about 20 of Docker Hub's anonymous pull allowance, so a refused pull is retried.
 RETRY_ATTEMPTS="${RETRY_ATTEMPTS:-3}"
 RETRY_BASE_SECONDS="${RETRY_BASE_SECONDS:-20}"
@@ -128,6 +136,7 @@ RETRY_SPENT=0 RATE_LIMITED_SWEEP=0
 
 printf -v TODAY '%(%F)T' -1
 printf -v WARN_BY '%(%F)T' "$(( $(printf '%(%s)T' -1) + REVIEW_WARN_DAYS * 86400 ))"
+printf -v REBUILD_BY '%(%F)T' "$(( $(printf '%(%s)T' -1) + REBUILD_DAYS * 86400 ))"
 
 # --- exception records -------------------------------------------------------
 
@@ -211,7 +220,7 @@ log "Gate: $SEVERITY, ignore-unfixed: $IGNORE_UNFIXED, ${#EXC_REVIEW[@]} vendore
 log ""
 
 # Resolved before the scan, because an OS record only holds while its ref is at its tag's head.
-declare -A AT_HEAD=() HEAD_WHY=()
+declare -A AT_HEAD=() HEAD_WHY=() REBUILD_OK=()
 REPINS=() REPIN_NOTE="" NEWTAGS=() UNORDERED=()
 HEAD_REFUSED=0
 if ! command -v crane >/dev/null; then
@@ -242,9 +251,12 @@ else
       REPINS+=("?  $name:$tag could not be resolved at the registry")
     fi
 
-    # Shares this loop for the tag it already resolved; reports, never decides.
+    # Shares this loop for the tag it already resolved. A newer tag is only listed, but a ref that is
+    # the head of its tag with no newer tag in its major is one only a publisher rebuild can move.
+    tag_current=0
     if [[ $tag != *[0-9]* ]]; then
       UNORDERED+=("$name:$tag is not version-shaped")
+      tag_current=1
     elif ! taglist="$(list_tags "$name")" || [ -z "$taglist" ]; then
       UNORDERED+=("$name:$tag tag list unavailable at the registry")
     elif ! grep -qxF -- "$tag" <<<"$taglist"; then
@@ -256,7 +268,10 @@ else
       else
         NEWTAGS+=("-  $name:$tag -> $newest")
       fi
+    else
+      tag_current=1
     fi
+    [ "$tag_current" = 1 ] && [ "${AT_HEAD[$ref]:-}" = yes ] && REBUILD_OK[$ref]=1
   done
 fi
 
@@ -314,6 +329,7 @@ carry_from() {
 }
 
 CARRIED=() CARRY_LINES=() CARRY_USED=()
+REBUILD=() REBUILD_DETAIL=() REBUILD_FINDINGS=0 REBUILD_IMAGES=0
 for ref in "${IMAGES[@]}"; do
   SEEN[$ref]=1
   fetch trivy image --quiet --skip-version-check --scanners vuln --timeout "$TRIVY_TIMEOUT" \
@@ -334,6 +350,24 @@ for ref in "${IMAGES[@]}"; do
     continue
   fi
   out="$(cat "$FETCH_OUT")"
+
+  # A branch that bumps a digest answers for the IDs its old digest did not have, because staying
+  # on the old digest was a clean option. An old digest that cannot be scanned proves nothing.
+  rb=0 introduced=""
+  if [ "${REBUILD_OK[$ref]:-}" = 1 ]; then
+    rb=1
+    for old in ${OLD_REFS:-}; do
+      [ "${old%@*}" = "${ref%@*}" ] && [ "$old" != "$ref" ] || continue
+      if fetch trivy image --quiet --skip-version-check --scanners vuln --timeout "$TRIVY_TIMEOUT" \
+           --format template --template "$TEMPLATE" "$old"; then
+        old_out="$(cat "$FETCH_OUT")"
+        introduced="$({ ids_for os "$out"; ids_for vendored "$out"; } | unaccounted "$({ ids_for os "$old_out"; ids_for vendored "$old_out"; } | paste -sd,)")"
+      else
+        introduced="$old could not be scanned"
+      fi
+      [ -z "$introduced" ] || rb=0
+    done
+  fi
 
   # Anything trivy does not call lang-pkgs counts as OS, so an unfamiliar class fails red.
   read -r os_c os_h os_o vend_c vend_h vend_o unf tally <<<"$(awk -v sev="$SEVERITY" -v iu="$IGNORE_UNFIXED" '
@@ -375,7 +409,10 @@ for ref in "${IMAGES[@]}"; do
     # What the record says it reviewed, which is a set of IDs once it names one and a count otherwise.
     vend_basis="${vend_ids:+the ID set it names}"
     [ -n "$vend_basis" ] || vend_basis="C:${EXC_C[$ref]:-}/H:${EXC_H[$ref]:-}"
-    if [ -z "$vend_rev" ]; then
+    if [ "${AT_HEAD[$ref]:-}" = no ]; then
+      vend_ok=0 vend_label=REPINNABLE
+      vend_note="vendored C:$vend_c/H:$vend_h and the tag has moved past this pin, so repin"
+    elif [ -z "$vend_rev" ]; then
       vend_ok=0 vend_label=VENDORED-NEW
       vend_note="vendored C:$vend_c/H:$vend_h, no exception record"
       [ -z "$CARRY_MISS" ] || vend_note+=" and not in a sibling digest's record: $CARRY_MISS"
@@ -404,6 +441,7 @@ for ref in "${IMAGES[@]}"; do
     # Said on every verdict, because a set can change under a ceiling without breaching it.
     [ -z "$vend_new" ] || { vend_note+=", not in the record: $vend_new"; MOVED+=("vendored     $ref  $vend_new"); }
     if [ "$vend_ok" = 1 ]; then VEND_COVERED=$((VEND_COVERED + vend_g))
+    elif [ "$rb" = 1 ]; then REBUILD_FINDINGS=$((REBUILD_FINDINGS + vend_g))
     else VEND_UNCOVERED=$((VEND_UNCOVERED + vend_g)); fi
   fi
 
@@ -450,6 +488,7 @@ for ref in "${IMAGES[@]}"; do
     fi
     [ -z "$os_new" ] || { os_note+=", not in the record: $os_new"; MOVED+=("OS baseline  $ref  $os_new"); }
     if [ "$os_ok" = 1 ]; then OS_COVERED=$((OS_COVERED + os_g)) OS_COVERED_IMAGES=$((OS_COVERED_IMAGES + 1))
+    elif [ "$rb" = 1 ]; then REBUILD_FINDINGS=$((REBUILD_FINDINGS + os_g))
     else OS_FINDINGS=$((OS_FINDINGS + os_g)) OS_IMAGES=$((OS_IMAGES + 1)); fi
   fi
 
@@ -457,6 +496,26 @@ for ref in "${IMAGES[@]}"; do
   if ! grep -q '^TARGET ' <<<"$out"; then
     COUNT[NOT-SCANNED]=$(( ${COUNT[NOT-SCANNED]:-0} + 1 ))
     log "  $(ylw NOT-SCANNED)     $(short "$ref"): trivy identified no packages"
+  elif [ "$rb" = 1 ] && { [ "$os_ok" != 1 ] || [ "$vend_ok" != 1 ]; }; then
+    # Nothing here moves until the publisher rebuilds, so it is a warning and a record to propose.
+    COUNT[REBUILD-ONLY]=$(( ${COUNT[REBUILD-ONLY]:-0} + 1 ))
+    REBUILD_IMAGES=$((REBUILD_IMAGES + 1))
+    rnote=""
+    [ "$os_ok" = 1 ] || rnote="$os_note"
+    [ "$vend_ok" = 1 ] || rnote+="${rnote:+, }$vend_note"
+    log "  $(ylw REBUILD-ONLY)    $(short "$ref"): $rnote ($tally)"
+    REBUILD+=("$ref  $rnote")
+    rwhy="rebuild-only: head of ${ref%@*}:${REF_TAG[$ref]} with no newer tag in its major; measured $TODAY by scan-images.sh"
+    d=""
+    if [ "$os_ok" != 1 ]; then
+      d+="$(detail_for os "$out")"$'\n'
+      CARRY_LINES+=("$ref  OS:C:$os_c/H:$os_h  $REBUILD_BY  ids=$(ids_for os "$out" | sort | paste -sd,)  $rwhy")
+    fi
+    if [ "$vend_ok" != 1 ]; then
+      d+="$(detail_for vendored "$out")"$'\n'
+      CARRY_LINES+=("$ref  C:$vend_c/H:$vend_h  $REBUILD_BY  ids=$(ids_for vendored "$out" | sort | paste -sd,)  $rwhy")
+    fi
+    REBUILD_DETAIL+=("$ref"$'\n'"$d")
   elif [ "$os_ok" != 1 ]; then
     COUNT[$os_label]=$(( ${COUNT[$os_label]:-0} + 1 ))
     log "  $(red "$os_label")$(printf '%*s' "$((16 - ${#os_label}))" '')$(short "$ref"): $os_note, ${vend_note:-no vendored findings} ($tally)"
@@ -504,6 +563,7 @@ fi
 log ""
 log "============= CATALOG IMAGE CVE SUMMARY ============="
 printf 'FIX THESE     %3d OS-package finding(s) in %d image(s)\n' "$OS_FINDINGS" "$OS_IMAGES" >&2
+printf 'Rebuild only  %3d finding(s) in %d image(s), a warning and not a failure\n' "$REBUILD_FINDINGS" "$REBUILD_IMAGES" >&2
 printf 'OS baseline   %3d under a record in %d image(s)\n' "$OS_COVERED" "$OS_COVERED_IMAGES" >&2
 printf 'Vendored      %3d under an exception, %d not covered\n' "$VEND_COVERED" "$VEND_UNCOVERED" >&2
 if [ -n "$REPIN_NOTE" ]; then
@@ -523,13 +583,29 @@ if [ "$RATE_LIMITED_SWEEP" = 1 ]; then
     "${#UNFETCHED[@]}" "$HEAD_REFUSED" "$RETRY_SPENT" >&2
 fi
 log "-----------------------------------------------------"
-for k in CLEAN EXCEPTED OS-BASELINED CARRIED UNFIXED-ONLY NOT-SCANNED OS-VULNERABLE OS-REPINNABLE \
-         OS-UNCHECKED OS-REGRESSED VENDORED-NEW EXPIRED REGRESSED RATE-LIMITED SCAN-ERROR; do
+for k in CLEAN EXCEPTED OS-BASELINED CARRIED REBUILD-ONLY UNFIXED-ONLY NOT-SCANNED OS-VULNERABLE OS-REPINNABLE \
+         REPINNABLE OS-UNCHECKED OS-REGRESSED VENDORED-NEW EXPIRED REGRESSED RATE-LIMITED SCAN-ERROR; do
   printf '%-14s %3d\n' "$k" "${COUNT[$k]:-0}" >&2
 done
 log "====================================================="
 
 for o in "${ORPHANS[@]}"; do log "$(ylw WARN): exception record matches no pinned image: $o"; done
+
+if [ "${#REBUILD[@]}" -gt 0 ]; then
+  log ""
+  log "$(ylw "REBUILD ONLY"): ${#REBUILD[@]} image(s) have findings with no record that this repo cannot clear: each ref"
+  log "is the head of its tag and no newer tag in its major exists, so only the publisher can move them. They"
+  log "do not fail the run. --print-carried writes a $REBUILD_DAYS-day record for each, and the records job proposes them:"
+  for r in "${REBUILD[@]}"; do log "  $r"; done
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    {
+      printf '### Findings only a publisher rebuild can clear\n\nWarnings, not failures: each ref is the head of its tag with no newer tag in its major.\n\n'
+      for r in "${REBUILD[@]}"; do printf -- '- %s\n' "$r"; done
+      printf '\n'
+    } >>"$GITHUB_STEP_SUMMARY"
+  fi
+  for d in "${REBUILD_DETAIL[@]}"; do log ""; log "$d"; done
+fi
 
 if [ "${#REPINS[@]}" -gt 0 ]; then
   log ""

@@ -57,6 +57,54 @@ jobs:
         if: github.event_name != 'pull_request'
         run: make scan-images
 
+  # Proposes records for the findings only a publisher rebuild can clear, in one pull request that a
+  # later run updates in place. It runs on the nightly schedule and by hand, never on a pull request,
+  # so it is not a required check. Opening the pull request needs "Allow GitHub Actions to create
+  # pull requests" or a RECORDS_PR_TOKEN secret; checks run on a pull request only when that token
+  # is not the default one. Without either, the branch is pushed and the job summary links it.
+  records:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+      BRANCH: ci/rebuild-only-records
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install trivy and crane
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bin" trivy
+          curl -fsSL "https://github.com/google/go-containerregistry/releases/download/v${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bin" crane
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Measure the rebuild-only findings
+        # A red sweep is the scan job's to report, so only the records matter here.
+        run: hack/scan-images.sh --print-carried 2>/dev/null | grep -E '@sha256:[0-9a-f]{64} ' > "$RUNNER_TEMP/records.txt" || true
+      - name: Replace each measured record in the exceptions file
+        run: hack/apply-records.sh "$RUNNER_TEMP/records.txt"
+      - name: Open or update the pull request
+        run: |
+          if git diff --quiet -- hack/image-cve-exceptions.txt; then echo "No record to add or change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -qam "fix: record the findings only a publisher rebuild can clear"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$BRANCH"
+          body="Measured by hack/scan-images.sh --print-carried on $(date -u +%F). Each line names the IDs of a half whose image is the head of its tag with no newer tag in its major, so only a publisher rebuild clears it. Records last 90 days."
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --base main --title "fix: record the findings only a publisher rebuild can clear" --body "$body" ||
+              echo "::warning::could not open the pull request; the records are on branch $BRANCH"
+          fi
+
   build:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04

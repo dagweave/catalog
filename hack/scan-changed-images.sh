@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scan-changed-images.sh: the CVE gate over just the refs a branch changes.
 # It diffs the branch against its base and scans every NAME@sha256:... on an added line in
-# the item templates or the exception records. A branch that changed neither scans nothing. Usage: scan-changed-images.sh [base-ref]
+# the item templates or the exception records, and hands it the digests the branch removed as OLD_REFS. A branch that changed neither scans nothing. Usage: scan-changed-images.sh [base-ref]
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,6 +31,12 @@ changed="$(git -C "$REPO_DIR" diff --unified=0 "$base...HEAD" \
 mapfile -t REFS < <(printf '%s\n' "$changed" |
   grep -E '^\+' | grep -vE '^\+\+\+' | sed 's/^+//' |
   grep -oE '[^[:space:]<]+@sha256:[0-9a-f]{64}' | sort -u)
+
+# What the branch took out, so scan-images.sh can tell a bump that adds findings from one that does not.
+OLD_REFS="$(printf '%s\n' "$changed" |
+  grep -E '^-' | grep -vE '^---' | sed 's/^-//' |
+  grep -oE '[^[:space:]<]+@sha256:[0-9a-f]{64}' | sort -u | tr '\n' ' ')"
+export OLD_REFS
 
 if [ "${#REFS[@]}" -eq 0 ]; then
   printf 'No digest-pinned image changed against %s, so nothing was scanned.\n' "$base" >&2

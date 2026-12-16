@@ -44,18 +44,29 @@ newcase() {
     >"$CASE/catalog/item/template.yaml"
   cat >"$CASE/bin/trivy" <<'STUB'
 #!/usr/bin/env bash
-cat "$FIXTURE_SCAN"
+# The last argument is the ref; FIXTURE_OLD_SCAN answers for the digest a branch replaced.
+if [ -n "${FIXTURE_OLD_SCAN:-}" ] && [ "${!#}" = "$FIXTURE_OLD_REF" ]; then cat "$FIXTURE_OLD_SCAN"; else cat "$FIXTURE_SCAN"; fi
 STUB
   cat >"$CASE/bin/crane" <<'STUB'
 #!/usr/bin/env bash
 [ "${1:-}" = digest ] && printf '%s\n' "$FIXTURE_HEAD"
 STUB
-  chmod +x "$CASE/bin/trivy" "$CASE/bin/crane"
+  # skopeo lists the pin's repository tags from FIXTURE_TAGS; with none, the list is unavailable and
+  # the pin is not provably at the end of its tag, so no finding is read as rebuild-only.
+  cat >"$CASE/bin/skopeo" <<'STUB'
+#!/usr/bin/env bash
+[ -n "${FIXTURE_TAGS:-}" ] || exit 1
+printf '{"Repository": "x", "Tags": [\n'
+for t in $FIXTURE_TAGS; do printf '"%s",\n' "$t"; done
+printf '"0"]}\n'
+STUB
+  chmod +x "$CASE/bin/trivy" "$CASE/bin/crane" "$CASE/bin/skopeo"
 }
 
 # The stub head digest matches the pin, so an OS record reaches its ceiling rather than stopping.
 gate() {
-  FIXTURE_SCAN="$CASE/scan.txt" FIXTURE_HEAD="${HEAD_DIGEST:-${REF#*@}}" \
+  FIXTURE_TAGS="${TAGS:-}" FIXTURE_OLD_SCAN="${OLD_SCAN:-}" FIXTURE_OLD_REF="${OLD_REF:-}" OLD_REFS="${OLD_REF:-}" \
+    FIXTURE_SCAN="$CASE/scan.txt" FIXTURE_HEAD="${HEAD_DIGEST:-${REF#*@}}" \
     PATH="$CASE/bin:$PATH" CATALOG_DIR="$CASE/catalog" EXCEPTIONS="$CASE/exceptions.txt" \
     bash "$GATE" ${GATE_ARGS:-} 2>&1
 }
@@ -250,6 +261,81 @@ if selected carry-print; then
   printf '%s C:1/H:9 %s ids=%s fixture\n' "$SRC" "$SRC_REVIEW" "$VEND_IDS" >"$CASE/exceptions.txt"
   rows lang-pkgs HIGH "$VEND_SUB" >"$CASE/scan.txt"
   GATE_ARGS=--print-carried expect carry-print 0 CARRIED=1 "~$REF  C:0/H:8  $SRC_REVIEW  ids=$VEND_SUB  "
+fi
+
+# The rule, both ways. Rebuild-only: the pin is the head of its tag and no newer tag in its major
+# exists, so a missing, lapsed or outrun record only warns, and --print-carried writes a 90-day one.
+OLDER='alpine/helm@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+if selected rebuild-only-no-record; then
+  newcase
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  TAGS="3.21.3 3.21.4 4.0.0" expect rebuild-only-no-record 0 REBUILD-ONLY=1 VENDORED-NEW=0 "~REBUILD ONLY" \
+    "~PASSED"
+fi
+
+if selected rebuild-only-lapsed-and-new-id; then
+  newcase
+  printf '%s C:1/H:9 2020-01-01 ids=%s fixture\n' "$REF" "$VEND_IDS" >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS,CVE-2026-99999" >"$CASE/scan.txt"
+  TAGS="3.21.4" expect rebuild-only-lapsed-and-new-id 0 REBUILD-ONLY=1 EXPIRED=0
+  printf '%s OS:C:0/H:3 %s ids=%s fixture\n' "$REF" "$REVIEW" "$OS_IDS" >"$CASE/exceptions.txt"
+  rows os-pkgs HIGH "CVE-2026-76956,CVE-2026-99999" >"$CASE/scan.txt"
+  TAGS="3.21.4" expect rebuild-only-os-new-id 0 REBUILD-ONLY=1 OS-REGRESSED=0
+fi
+
+if selected rebuild-only-no-tag-comment; then
+  newcase
+  sed -i 's/^ *# .*$//' "$CASE/catalog/item/template.yaml"
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  TAGS="3.21.4" expect rebuild-only-no-tag-comment 1 REBUILD-ONLY=0 VENDORED-NEW=1
+fi
+
+if selected rebuild-only-print; then
+  newcase
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$OS_IDS" >"$CASE/scan.txt"
+  want="$REF  C:0/H:3  $(date -d '+90 days' +%F)  ids=$OS_IDS  rebuild-only: head of ${REF%@*}:$TAG"
+  TAGS="3.21.4" GATE_ARGS=--print-carried expect rebuild-only-print 0 REBUILD-ONLY=1 "~$want"
+fi
+
+# Actionable: each of these is something a change here could clear, so the run fails.
+if selected actionable-newer-tag; then
+  newcase
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  TAGS="3.21.4 3.21.5" expect actionable-newer-tag 1 REBUILD-ONLY=0 VENDORED-NEW=1
+fi
+
+if selected actionable-tag-list-unavailable; then
+  newcase
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  expect actionable-tag-list-unavailable 1 REBUILD-ONLY=0 VENDORED-NEW=1
+fi
+
+if selected actionable-behind-tag; then
+  newcase
+  printf '%s C:1/H:9 %s ids=%s fixture\n' "$REF" "$REVIEW" "$VEND_IDS" >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" expect actionable-behind-tag 1 REBUILD-ONLY=0 REPINNABLE=1
+  printf '%s OS:C:0/H:3 %s ids=%s fixture\n' "$REF" "$REVIEW" "$OS_IDS" >"$CASE/exceptions.txt"
+  rows os-pkgs HIGH "$OS_IDS" >"$CASE/scan.txt"
+  HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" expect actionable-os-behind-tag 1 REBUILD-ONLY=0 OS-REPINNABLE=1
+fi
+
+# A bump whose new digest has an ID the old one lacked fails, since staying put was clean.
+if selected actionable-bump-adds-findings; then
+  newcase
+  : >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  rows lang-pkgs HIGH "$VEND_SUB" >"$CASE/old.txt"
+  OLD_REF="$OLDER" OLD_SCAN="$CASE/old.txt" TAGS="3.21.4" expect actionable-bump-adds-findings 1 \
+    REBUILD-ONLY=0 VENDORED-NEW=1
+  # The same bump when the old digest had every one of them: nothing a change here could clear.
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/old.txt"
+  OLD_REF="$OLDER" OLD_SCAN="$CASE/old.txt" TAGS="3.21.4" expect rebuild-only-bump-adds-nothing 0 REBUILD-ONLY=1
 fi
 
 printf '\n%d passed, %d failed\n' "$PASSED" "$FAILED"
