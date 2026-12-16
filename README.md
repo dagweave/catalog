@@ -76,6 +76,13 @@ go away with a new digest, so a pin whose tag has moved on gets repinned. CVEs i
 code, such as Go binaries or npm and pip trees, stay until upstream rebuilds, which may never
 happen.
 
+A half that fails only for want of a record, and that only a publisher rebuild can clear, warns
+as `REBUILD-ONLY` and does not fail the run. Its ref has to be the head of its tag, no newer tag
+in its major can exist and, on a pull request, the digest it replaced must have had every one of
+its IDs. Anything a change here could clear still fails: a repin, a newer tag, a pin behind its
+tag, or a bump that adds findings. The nightly `records` job writes a 90-day record for each
+rebuild-only half and opens or updates one pull request with them.
+
 A finding that can't be fixed yet needs a record in `hack/image-cve-exceptions.txt`. A record
 covers one digest, sets a ceiling or an exact list of CVE IDs, and has a review date. The
 header of that file has the format and every way a record can fail. Counts are distinct CVE
