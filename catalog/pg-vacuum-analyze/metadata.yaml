@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/postgres@sha256:e20950327c04cb5d1fc78c0b146403fe2bebc32224df38236993b26bc43ee124  # cgr.dev/chainguard/postgres:latest-dev
+  - cgr.dev/chainguard/postgres@sha256:e4e7d13aff8c24cfb2ad4cb71b1180f555ff6db2bb68da6419791fd275d05c9c  # cgr.dev/chainguard/postgres:latest-dev
 
 changelog:
   - version: 1.0.1

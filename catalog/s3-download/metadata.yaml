@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - amazon/aws-cli@sha256:376715c9991e3370ee6580edaf4eaf488a4d9a04274b35bd9db76771f9e0d959  # amazon/aws-cli:2.44.1
+  - amazon/aws-cli@sha256:8e55a5c3781f1955396e0192a05385a2f654796a17f77dee5180ea34a7dac315  # amazon/aws-cli:2.44.2
 
 changelog:
   - version: 1.0.3
