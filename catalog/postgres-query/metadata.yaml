@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - postgres@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b  # postgres:19-alpine
+  - postgres@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8  # postgres:19-alpine
 
 changelog:
   - version: 1.0.1

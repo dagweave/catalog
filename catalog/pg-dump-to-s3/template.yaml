@@ -49,7 +49,7 @@ spec:
         containers:
           - name: dump
             # cgr.dev/chainguard/postgres:latest-dev
-            image: cgr.dev/chainguard/postgres@sha256:e4e7d13aff8c24cfb2ad4cb71b1180f555ff6db2bb68da6419791fd275d05c9c
+            image: cgr.dev/chainguard/postgres@sha256:b82bfd3fd0d9951d6adfd0c056d65e480d0c37b410c7bc5bc17a7f9b3049fa35
             command: [sh, -c]
             args:
               - |
@@ -78,8 +78,8 @@ spec:
                 memory: 512Mi
           - name: main
             dependencies: [dump]
-            # amazon/aws-cli:2.44.2
-            image: amazon/aws-cli@sha256:8e55a5c3781f1955396e0192a05385a2f654796a17f77dee5180ea34a7dac315
+            # amazon/aws-cli:2.44.5
+            image: amazon/aws-cli@sha256:ac9e777bb646806860458cb4f10d89301e3208f3c0e8d44dc20fc47af12d0835
             command: [sh, -c]
             args:
               - |

@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/node@sha256:0bd913931dd2766fd3768a85fb8dfb1d315fe660789c522a229e5415abaa6c36  # cgr.dev/chainguard/node:latest-dev
+  - cgr.dev/chainguard/node@sha256:44307faa00bb0890a17b55d353330959168808adeec22794117ad61c4e931614  # cgr.dev/chainguard/node:latest-dev
 
 changelog:
   - version: 1.0.1

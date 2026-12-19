@@ -33,7 +33,7 @@ spec:
             default: "true"
       container:
         # cgr.dev/chainguard/kubectl:latest-dev
-        image: cgr.dev/chainguard/kubectl@sha256:0af3505ef0702351ba67ccd086e6857b5e2e2a2db0d4f1caf96d94d326b66bb7
+        image: cgr.dev/chainguard/kubectl@sha256:1a2c67697f783141d71a771a45ad5889f54b5b8fd2c4b79d89a9c8aa74e8ae6e
         command: [sh, -c]
         args:
           - |
