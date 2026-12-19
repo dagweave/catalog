@@ -14,7 +14,7 @@ minDagweaveVersion: 0.0.0
 # Images the template.yaml pulls at run time, pinned by digest. This item uses a
 # public base image and needs no custom build, so there is no Dockerfile here.
 imageRefs:
-  - node@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3  # node:26-alpine
+  - node@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33  # node:26-alpine
 
 changelog:
   - version: 1.0.2
