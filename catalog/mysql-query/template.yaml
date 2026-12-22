@@ -33,7 +33,7 @@ spec:
       container:
         # Pinned by digest, so a rebuilt image cannot change a released version.
         # mysql:8
-        image: mysql@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
+        image: mysql@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
         command: [sh, -c]
         # Connection values and the query are passed as env vars (below), never
         # interpolated into the shell, so a query containing quotes or shell

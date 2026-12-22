@@ -49,7 +49,10 @@ if [ -n "${FIXTURE_OLD_SCAN:-}" ] && [ "${!#}" = "$FIXTURE_OLD_REF" ]; then cat 
 STUB
   cat >"$CASE/bin/crane" <<'STUB'
 #!/usr/bin/env bash
-[ "${1:-}" = digest ] && printf '%s\n' "$FIXTURE_HEAD"
+case "${1:-}" in
+  digest) printf '%s\n' "$FIXTURE_HEAD" ;;
+  config) [ -z "${FIXTURE_CREATED:-}" ] || printf '{"created":"%s"}\n' "$FIXTURE_CREATED" ;;
+esac
 STUB
   # skopeo lists the pin's repository tags from FIXTURE_TAGS; with none, the list is unavailable and
   # the pin is not provably at the end of its tag, so no finding is read as rebuild-only.
@@ -65,7 +68,7 @@ STUB
 
 # The stub head digest matches the pin, so an OS record reaches its ceiling rather than stopping.
 gate() {
-  FIXTURE_TAGS="${TAGS:-}" FIXTURE_OLD_SCAN="${OLD_SCAN:-}" FIXTURE_OLD_REF="${OLD_REF:-}" OLD_REFS="${OLD_REF:-}" \
+  FIXTURE_CREATED="${CREATED:-}" FIXTURE_TAGS="${TAGS:-}" FIXTURE_OLD_SCAN="${OLD_SCAN:-}" FIXTURE_OLD_REF="${OLD_REF:-}" OLD_REFS="${OLD_REF:-}" \
     FIXTURE_SCAN="$CASE/scan.txt" FIXTURE_HEAD="${HEAD_DIGEST:-${REF#*@}}" \
     PATH="$CASE/bin:$PATH" CATALOG_DIR="$CASE/catalog" EXCEPTIONS="$CASE/exceptions.txt" \
     bash "$GATE" ${GATE_ARGS:-} 2>&1
@@ -323,6 +326,22 @@ if selected actionable-behind-tag; then
   printf '%s OS:C:0/H:3 %s ids=%s fixture\n' "$REF" "$REVIEW" "$OS_IDS" >"$CASE/exceptions.txt"
   rows os-pkgs HIGH "$OS_IDS" >"$CASE/scan.txt"
   HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" expect actionable-os-behind-tag 1 REBUILD-ONLY=0 OS-REPINNABLE=1
+fi
+
+# A pin its tag has moved past waits for Renovate for 72 hours, then fails as before.
+if selected repin-pending; then
+  newcase
+  printf '%s C:1/H:9 %s ids=%s fixture\n' "$REF" "$REVIEW" "$VEND_IDS" >"$CASE/exceptions.txt"
+  rows lang-pkgs HIGH "$VEND_IDS" >"$CASE/scan.txt"
+  CREATED="$(date -u -d '1 hour ago' +%FT%TZ)" HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" \
+    expect repin-pending-fresh 0 REPIN-PENDING=1 REPINNABLE=0
+  CREATED="$(date -u -d '4 days ago' +%FT%TZ)" HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" \
+    expect repin-pending-old 1 REPIN-PENDING=0 REPINNABLE=1
+  HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" expect repin-pending-unreadable 1 REPIN-PENDING=0 REPINNABLE=1
+  : >"$CASE/exceptions.txt"
+  rows os-pkgs HIGH "$OS_IDS" >"$CASE/scan.txt"
+  CREATED="$(date -u -d '1 hour ago' +%FT%TZ)" HEAD_DIGEST='sha256:bbbb' TAGS="3.21.4" \
+    expect repin-pending-os-no-record 0 REPIN-PENDING=1 OS-VULNERABLE=0
 fi
 
 # A bump whose new digest has an ID the old one lacked fails, since staying put was clean.
