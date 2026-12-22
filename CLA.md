@@ -40,4 +40,4 @@ The Maintainer may transfer the rights in this agreement to a successor that tak
 
 ## How to sign
 
-In your first pull request, add your GitHub login on a line of its own to `.github/cla-signers.txt`. Adding it means you have read this agreement and accept it for every Contribution you make, then and later. If you sign for an organisation, say which one in the pull request.
+Tick the CLA box in the description of each pull request. Ticking it means you have read this agreement and accept it for that Contribution and every later one. If you sign for an organisation, say which one in the pull request.
