@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scan-changed-images.sh: the CVE gate over just the refs a branch changes.
 # It diffs the branch against its base and scans every NAME@sha256:... on an added line in
-# the item templates or the exception records, and hands it the digests the branch removed as OLD_REFS. A branch that changed neither scans nothing. Usage: scan-changed-images.sh [base-ref]
+# the item templates or the exception records that is still pinned in a template or metadata file, and hands it the digests the branch removed as OLD_REFS. A branch that changed neither scans nothing. Usage: scan-changed-images.sh [base-ref]
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,6 +31,16 @@ changed="$(git -C "$REPO_DIR" diff --unified=0 "$base...HEAD" \
 mapfile -t REFS < <(printf '%s\n' "$changed" |
   grep -E '^\+' | grep -vE '^\+\+\+' | sed 's/^+//' |
   grep -oE '[^[:space:]<]+@sha256:[0-9a-f]{64}' | sort -u)
+
+# A digest named only in a record's note (a carry says "carried from NAME@sha256:...") is not an
+# image the branch ships, so keep only the refs a template or metadata file still pins.
+PINNED=()
+for ref in "${REFS[@]}"; do
+  if grep -qF -- "$ref" "$REPO_DIR"/catalog/*/template.yaml "$REPO_DIR"/catalog/*/metadata.yaml 2>/dev/null; then
+    PINNED+=("$ref")
+  fi
+done
+REFS=("${PINNED[@]+"${PINNED[@]}"}")
 
 # What the branch took out, so scan-images.sh can tell a bump that adds findings from one that does not.
 OLD_REFS="$(printf '%s\n' "$changed" |
