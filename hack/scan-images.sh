@@ -15,6 +15,8 @@
 # as REBUILD-ONLY instead. That is a half whose ref is the head of its tag, with no newer tag in its
 # major and, in a branch run, no ID its old digest lacked. Anything a change here could clear
 # (a repin, a newer tag, a pin behind its tag, a bump that adds findings) still fails.
+# A pin its tag has moved past is a failure only once the tag's current image is REPIN_GRACE_HOURS old:
+# before that Renovate is still expected to repin it, so the finding warns as REPIN-PENDING.
 # --print-carried also writes a 90-day record for each REBUILD-ONLY half, for the records job to propose.
 # Usage: hack/scan-images.sh [--print-carried] [image-ref ...]
 # Env: CATALOG_DIR EXCEPTIONS SEVERITY IGNORE_UNFIXED TRIVY_TIMEOUT OLD_REFS (space-separated digests a branch replaced)
@@ -31,6 +33,8 @@ IGNORE_UNFIXED="${IGNORE_UNFIXED:-1}"
 TRIVY_TIMEOUT="${TRIVY_TIMEOUT:-30m}"
 # How many days before a review date the run starts warning about it.
 REVIEW_WARN_DAYS=30
+# How long a pin its tag has moved past may wait for Renovate before it fails.
+REPIN_GRACE_HOURS="${REPIN_GRACE_HOURS:-72}"
 # Review window for the records written for REBUILD-ONLY halves.
 REBUILD_DAYS=90
 # A full sweep uses about 20 of Docker Hub's anonymous pull allowance, so a refused pull is retried.
@@ -223,6 +227,9 @@ log ""
 declare -A AT_HEAD=() HEAD_WHY=() REBUILD_OK=()
 REPINS=() REPIN_NOTE="" NEWTAGS=() UNORDERED=()
 HEAD_REFUSED=0
+declare -A REPIN_FRESH=()
+PENDING=() PENDING_FINDINGS=0 PENDING_IMAGES=0
+printf -v NOW_EPOCH '%(%s)T' -1
 if ! command -v crane >/dev/null; then
   REPIN_NOTE="crane not on PATH"
 else
@@ -239,6 +246,15 @@ else
       if [ "$head" != "${ref#*@}" ]; then
         REPINS+=("!  $name:$tag now heads at $head")
         AT_HEAD[$ref]=no
+        # How long the tag's current image has existed, from its config's created time. Anything
+        # unreadable counts as old, so the run fails as it did before.
+        if fetch crane config "${src#docker://}:$tag"; then
+          created="$(sed -n 's/.*"created" *: *"\([^"]*\)".*/\1/p' "$FETCH_OUT" | head -1)"
+          if created_epoch="$(date -u -d "$created" +%s 2>/dev/null)" && [ -n "$created" ] &&
+             [ $(( NOW_EPOCH - created_epoch )) -lt $(( REPIN_GRACE_HOURS * 3600 )) ]; then
+            REPIN_FRESH[$ref]="$(( (NOW_EPOCH - created_epoch) / 3600 ))h old"
+          fi
+        fi
       else
         AT_HEAD[$ref]=yes
       fi
@@ -441,6 +457,7 @@ for ref in "${IMAGES[@]}"; do
     # Said on every verdict, because a set can change under a ceiling without breaching it.
     [ -z "$vend_new" ] || { vend_note+=", not in the record: $vend_new"; MOVED+=("vendored     $ref  $vend_new"); }
     if [ "$vend_ok" = 1 ]; then VEND_COVERED=$((VEND_COVERED + vend_g))
+    elif [ -n "${REPIN_FRESH[$ref]:-}" ]; then PENDING_FINDINGS=$((PENDING_FINDINGS + vend_g))
     elif [ "$rb" = 1 ]; then REBUILD_FINDINGS=$((REBUILD_FINDINGS + vend_g))
     else VEND_UNCOVERED=$((VEND_UNCOVERED + vend_g)); fi
   fi
@@ -488,6 +505,7 @@ for ref in "${IMAGES[@]}"; do
     fi
     [ -z "$os_new" ] || { os_note+=", not in the record: $os_new"; MOVED+=("OS baseline  $ref  $os_new"); }
     if [ "$os_ok" = 1 ]; then OS_COVERED=$((OS_COVERED + os_g)) OS_COVERED_IMAGES=$((OS_COVERED_IMAGES + 1))
+    elif [ -n "${REPIN_FRESH[$ref]:-}" ]; then PENDING_FINDINGS=$((PENDING_FINDINGS + os_g))
     elif [ "$rb" = 1 ]; then REBUILD_FINDINGS=$((REBUILD_FINDINGS + os_g))
     else OS_FINDINGS=$((OS_FINDINGS + os_g)) OS_IMAGES=$((OS_IMAGES + 1)); fi
   fi
@@ -496,6 +514,15 @@ for ref in "${IMAGES[@]}"; do
   if ! grep -q '^TARGET ' <<<"$out"; then
     COUNT[NOT-SCANNED]=$(( ${COUNT[NOT-SCANNED]:-0} + 1 ))
     log "  $(ylw NOT-SCANNED)     $(short "$ref"): trivy identified no packages"
+  elif [ -n "${REPIN_FRESH[$ref]:-}" ] && { [ "$os_ok" != 1 ] || [ "$vend_ok" != 1 ]; }; then
+    # The tag moved less than REPIN_GRACE_HOURS ago, so Renovate has had no fair chance to repin yet.
+    COUNT[REPIN-PENDING]=$(( ${COUNT[REPIN-PENDING]:-0} + 1 ))
+    PENDING_IMAGES=$((PENDING_IMAGES + 1))
+    pnote=""
+    [ "$os_ok" = 1 ] || pnote="$os_note"
+    [ "$vend_ok" = 1 ] || pnote+="${pnote:+, }$vend_note"
+    log "  $(ylw REPIN-PENDING)   $(short "$ref"): $pnote; the tag's image is ${REPIN_FRESH[$ref]}, fails after ${REPIN_GRACE_HOURS}h ($tally)"
+    PENDING+=("$ref  $pnote (${REPIN_FRESH[$ref]})")
   elif [ "$rb" = 1 ] && { [ "$os_ok" != 1 ] || [ "$vend_ok" != 1 ]; }; then
     # Nothing here moves until the publisher rebuilds, so it is a warning and a record to propose.
     COUNT[REBUILD-ONLY]=$(( ${COUNT[REBUILD-ONLY]:-0} + 1 ))
@@ -564,6 +591,7 @@ log ""
 log "============= CATALOG IMAGE CVE SUMMARY ============="
 printf 'FIX THESE     %3d OS-package finding(s) in %d image(s)\n' "$OS_FINDINGS" "$OS_IMAGES" >&2
 printf 'Rebuild only  %3d finding(s) in %d image(s), a warning and not a failure\n' "$REBUILD_FINDINGS" "$REBUILD_IMAGES" >&2
+printf 'Repin pending %3d finding(s) in %d image(s), a warning until the tag is %dh old\n' "$PENDING_FINDINGS" "$PENDING_IMAGES" "$REPIN_GRACE_HOURS" >&2
 printf 'OS baseline   %3d under a record in %d image(s)\n' "$OS_COVERED" "$OS_COVERED_IMAGES" >&2
 printf 'Vendored      %3d under an exception, %d not covered\n' "$VEND_COVERED" "$VEND_UNCOVERED" >&2
 if [ -n "$REPIN_NOTE" ]; then
@@ -583,7 +611,7 @@ if [ "$RATE_LIMITED_SWEEP" = 1 ]; then
     "${#UNFETCHED[@]}" "$HEAD_REFUSED" "$RETRY_SPENT" >&2
 fi
 log "-----------------------------------------------------"
-for k in CLEAN EXCEPTED OS-BASELINED CARRIED REBUILD-ONLY UNFIXED-ONLY NOT-SCANNED OS-VULNERABLE OS-REPINNABLE \
+for k in CLEAN EXCEPTED OS-BASELINED CARRIED REBUILD-ONLY REPIN-PENDING UNFIXED-ONLY NOT-SCANNED OS-VULNERABLE OS-REPINNABLE \
          REPINNABLE OS-UNCHECKED OS-REGRESSED VENDORED-NEW EXPIRED REGRESSED RATE-LIMITED SCAN-ERROR; do
   printf '%-14s %3d\n' "$k" "${COUNT[$k]:-0}" >&2
 done
@@ -605,6 +633,13 @@ if [ "${#REBUILD[@]}" -gt 0 ]; then
     } >>"$GITHUB_STEP_SUMMARY"
   fi
   for d in "${REBUILD_DETAIL[@]}"; do log ""; log "$d"; done
+fi
+
+if [ "${#PENDING[@]}" -gt 0 ]; then
+  log ""
+  log "$(ylw "REPIN PENDING"): ${#PENDING[@]} image(s) sit behind a tag that moved under ${REPIN_GRACE_HOURS}h ago. They do not fail the run yet;"
+  log "Renovate should repin them, and they fail once the tag's image is older than that:"
+  for r in "${PENDING[@]}"; do log "  $r"; done
 fi
 
 if [ "${#REPINS[@]}" -gt 0 ]; then

@@ -83,6 +83,10 @@ its IDs. Anything a change here could clear still fails: a repin, a newer tag, a
 tag, or a bump that adds findings. The nightly `records` job writes a 90-day record for each
 rebuild-only half and opens or updates one pull request with them.
 
+A pin its tag has moved past is a repin Renovate should open and merge. While the tag's current
+image is under 72 hours old (`REPIN_GRACE_HOURS`) the finding warns as `REPIN-PENDING`. Past that,
+or when the image's age can't be read, it fails as `REPINNABLE` or `OS-REPINNABLE`.
+
 A finding that can't be fixed yet needs a record in `hack/image-cve-exceptions.txt`. A record
 covers one digest, sets a ceiling or an exact list of CVE IDs, and has a review date. The
 header of that file has the format and every way a record can fail. Counts are distinct CVE
