@@ -19,8 +19,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # One group per kind of run, so a scheduled or manual sweep and the push gate on main never share one.
+  group: checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Only a newer push to the same pull request makes an older run pointless; a run on main always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TRIVY_VERSION: 0.76.2
