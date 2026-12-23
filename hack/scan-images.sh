@@ -17,7 +17,7 @@
 # (a repin, a newer tag, a pin behind its tag, a bump that adds findings) still fails.
 # A pin its tag has moved past is a failure only once the tag's current image is REPIN_GRACE_HOURS old:
 # before that Renovate is still expected to repin it, so the finding warns as REPIN-PENDING.
-# --print-carried also writes a 90-day record for each REBUILD-ONLY half, for the records job to propose.
+# --print-carried also writes a 90-day record for each REBUILD-ONLY half, for the sweep job to propose.
 # Usage: hack/scan-images.sh [--print-carried] [image-ref ...]
 # Env: CATALOG_DIR EXCEPTIONS SEVERITY IGNORE_UNFIXED TRIVY_TIMEOUT OLD_REFS (space-separated digests a branch replaced)
 set -uo pipefail
@@ -623,7 +623,7 @@ if [ "${#REBUILD[@]}" -gt 0 ]; then
   log ""
   log "$(ylw "REBUILD ONLY"): ${#REBUILD[@]} image(s) have findings with no record that this repo cannot clear: each ref"
   log "is the head of its tag and no newer tag in its major exists, so only the publisher can move them. They"
-  log "do not fail the run. --print-carried writes a $REBUILD_DAYS-day record for each, and the records job proposes them:"
+  log "do not fail the run. --print-carried writes a $REBUILD_DAYS-day record for each, and the sweep job proposes them:"
   for r in "${REBUILD[@]}"; do log "  $r"; done
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     {

@@ -9,6 +9,11 @@ on:
     # A pinned image can gain CVEs while nothing in this repository changes.
     - cron: "41 6 * * *"
   workflow_dispatch:
+    inputs:
+      sweep:
+        description: Run the scheduled sweep (repin, record, open the pull request) instead of the gate
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +28,7 @@ env:
 
 jobs:
   check:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.sweep
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -32,7 +37,11 @@ jobs:
           persist-credentials: false
       - run: make check
 
+  # A pull request, a push to main and a manual run gate on the scan. The schedule does not: a new advisory
+  # against bytes nobody changed is a reason to repin or record, which the sweep below does, and not a reason to
+  # send a red build to whoever owns the repository.
   scan:
+    if: github.event_name != 'schedule' && !inputs.sweep
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     steps:
@@ -57,24 +66,33 @@ jobs:
         if: github.event_name != 'pull_request'
         run: make scan-images
 
-  # Proposes records for the findings only a publisher rebuild can clear, in one pull request that a
-  # later run updates in place. It runs on the nightly schedule and by hand, never on a pull request,
-  # so it is not a required check. Opening the pull request needs "Allow GitHub Actions to create
-  # pull requests" or a RECORDS_PR_TOKEN secret; checks run on a pull request only when that token
-  # is not the default one. Without either, the branch is pushed and the job summary links it.
-  records:
-    if: github.event_name != 'pull_request' && github.event_name != 'push'
+  # The scheduled run. It repins what a tag has moved past and records what only a publisher rebuild can clear
+  # (hack/refresh-images.sh), then opens or updates one pull request from the result and queues it to merge.
+  # The run is green whenever it did that. It fails only when a tool broke, and anything it cannot clear is one
+  # issue, kept up to date, never a failed build.
+  #
+  # This replaces the old records job, which proposed records but left the scan red. Set the repository secret
+  # RECORDS_PR_TOKEN (a fine-grained token with contents and pull requests write) so the pull request's own
+  # checks, verify and cla included, start and auto-merge can finish it. Without it GITHUB_TOKEN pushes the
+  # branch and this job dispatches checks on it, which covers check, scan and build but not verify or cla,
+  # and Actions may not be allowed to open pull requests at all. Then the issue names the branch.
+  sweep:
+    if: github.event_name == 'schedule' || inputs.sweep
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
       pull-requests: write
+      issues: write
+      actions: write
     env:
       GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+      HAS_BOT_TOKEN: ${{ secrets.RECORDS_PR_TOKEN != '' }}
       BRANCH: ci/rebuild-only-records
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Install trivy and crane
         run: |
@@ -84,29 +102,68 @@ jobs:
           curl -fsSL "https://github.com/google/go-containerregistry/releases/download/v${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP/bin" crane
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Measure the rebuild-only findings
-        # A red sweep is the scan job's to report, so only the records matter here.
-        run: hack/scan-images.sh --print-carried 2>/dev/null | grep -E '@sha256:[0-9a-f]{64} ' > "$RUNNER_TEMP/records.txt" || true
-      - name: Replace each measured record in the exceptions file
-        run: hack/apply-records.sh "$RUNNER_TEMP/records.txt"
-      - name: Open or update the pull request
+      - name: Repin and record
+        id: refresh
         run: |
-          if git diff --quiet -- hack/image-cve-exceptions.txt; then echo "No record to add or change."; exit 0; fi
+          set +e
+          hack/refresh-images.sh 2>&1 | tee "$RUNNER_TEMP/refresh.log"
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open or update the pull request
+        id: pr
+        if: steps.refresh.outputs.changed == 'true' && steps.refresh.outputs.rc == '0'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
-          git commit -qam "fix: record the findings only a publisher rebuild can clear"
-          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$BRANCH"
-          body="Measured by hack/scan-images.sh --print-carried on $(date -u +%F). Each line names the IDs of a half whose image is the head of its tag with no newer tag in its major, so only a publisher rebuild clears it. Records last 90 days."
-          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
-            gh pr edit "$BRANCH" --body "$body"
-          else
-            gh pr create --head "$BRANCH" --base main --title "fix: record the findings only a publisher rebuild can clear" --body "$body" ||
-              echo "::warning::could not open the pull request; the records are on branch $BRANCH"
+          git commit -qam "chore(catalog-images): repin and record what the daily scan found"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
+          body="Opened by the scheduled sweep (hack/refresh-images.sh): the tags it repins have moved, and the records it writes cover findings only a publisher rebuild can clear. The log is in the run that opened it: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          url="$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url')"
+          if [ -z "$url" ]; then
+            url="$(gh pr create --head "$BRANCH" --base main --title "chore(catalog-images): repin and record what the daily scan found" --body "$body")" || url=""
           fi
+          if [ -n "$url" ]; then
+            gh pr merge "$url" --auto --squash || true
+            echo "url=$url" >> "$GITHUB_OUTPUT"
+          fi
+          # A pull request opened by GITHUB_TOKEN starts no checks, but a dispatch is allowed to.
+          if [ "$HAS_BOT_TOKEN" != true ]; then gh workflow run checks.yml --ref "$BRANCH"; fi
+      - name: Keep one issue for what needs a person
+        if: always() && steps.refresh.outcome == 'success'
+        env:
+          RC: ${{ steps.refresh.outputs.rc }}
+          CHANGED: ${{ steps.refresh.outputs.changed }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          label=image-scan
+          gh label create "$label" --color BFD4F2 --description "Opened and closed by the scheduled image sweep" 2>/dev/null || true
+          num="$(gh issue list --label "$label" --state open --json number --jq '.[0].number')"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$RC" = 1 ] || { [ "$CHANGED" = true ] && [ -z "$PR_URL" ]; }; then
+            {
+              echo "The scheduled image sweep could not clear everything by itself. Run: $run_url"
+              echo
+              if [ "$RC" = 1 ]; then echo "The CVE gate still fails after the repin and the records; hack/refresh-images.sh on a clone shows the same. Last lines of the log:"; fi
+              if [ "$CHANGED" = true ] && [ -z "$PR_URL" ]; then echo "The sweep pushed branch \`$BRANCH\` with its changes but could not open a pull request. Open one from it."; fi
+              echo
+              echo '```'
+              tail -n 40 "$RUNNER_TEMP/refresh.log" | sed 's/\x1b\[[0-9;]*m//g'
+              echo '```'
+            } > "$RUNNER_TEMP/issue.md"
+            if [ -n "$num" ]; then gh issue edit "$num" --body-file "$RUNNER_TEMP/issue.md"
+            else gh issue create --label "$label" --title "Catalog image scan needs a person" --body-file "$RUNNER_TEMP/issue.md"; fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "The sweep passes again: $run_url"
+          fi
+      - name: Fail only if a tool broke
+        if: steps.refresh.outputs.rc != '0' && steps.refresh.outputs.rc != '1'
+        run: |
+          echo "refresh-images.sh exited with ${{ steps.refresh.outputs.rc }}, which is a broken tool and not a finding" >&2
+          exit 1
 
   build:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.sweep
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:

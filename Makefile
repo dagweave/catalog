@@ -1,13 +1,13 @@
 SHELL := bash
 ARGO_NS ?= argo
 
-.PHONY: help check verify-catalog scan-images scan-changed check-image-refs check-item-metadata test-scan-scoring test-cla-box
+.PHONY: help check verify-catalog scan-images scan-changed check-image-refs check-item-metadata test-scan-scoring test-refresh-images test-cla-box
 
 help: ## Show available targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-check: check-image-refs check-item-metadata test-scan-scoring test-cla-box ## Run every offline check: both item consistency passes (ITEMS="a b" for a subset), the CVE gate scoring tests and the CLA box tests
+check: check-image-refs check-item-metadata test-scan-scoring test-refresh-images test-cla-box ## Run every offline check: both item consistency passes (ITEMS="a b" for a subset), the CVE gate scoring tests and the CLA box tests
 
 verify-catalog: ## Apply + run catalog items against the Argo cluster in $$KUBECONFIG (ITEMS="a b" for a subset)
 	./hack/verify-catalog.sh $(ITEMS)

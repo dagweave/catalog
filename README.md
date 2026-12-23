@@ -80,8 +80,11 @@ A half that fails only for want of a record, and that only a publisher rebuild c
 as `REBUILD-ONLY` and does not fail the run. Its ref has to be the head of its tag, no newer tag
 in its major can exist and, on a pull request, the digest it replaced must have had every one of
 its IDs. Anything a change here could clear still fails: a repin, a newer tag, a pin behind its
-tag, or a bump that adds findings. The nightly `records` job writes a 90-day record for each
-rebuild-only half and opens or updates one pull request with them.
+tag, or a bump that adds findings. The nightly `sweep` job (hack/refresh-images.sh) repins every pin behind its tag, writes a
+90-day record for each rebuild-only half and opens or updates one pull request with the result, queued
+to auto-merge. The scheduled run never runs the gate itself, so a new advisory is a pull request and not a
+red build; a pull request, a push to main and a manual run still gate. A finding it cannot clear is one open
+issue labelled `image-scan`. It needs the `RECORDS_PR_TOKEN` secret for the pull request to get verify and cla.
 
 A pin its tag has moved past is a repin Renovate should open and merge. While the tag's current
 image is under 72 hours old (`REPIN_GRACE_HOURS`) the finding warns as `REPIN-PENDING`. Past that,
