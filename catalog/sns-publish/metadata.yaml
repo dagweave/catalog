@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - amazon/aws-cli@sha256:e07188145126632ca45119edb68b75d58d1892d208eb5700b3ac669c1f0b5991  # amazon/aws-cli:2.44.6
+  - amazon/aws-cli@sha256:fb403a66a6ff9d8b166a20c18e6904b04aa25fcf8f27ce748752dcffece394f7  # amazon/aws-cli:2.44.7
 
 changelog:
   - version: 1.0.1
