@@ -35,7 +35,7 @@ spec:
           maxDuration: 2m
       container:
         # cgr.dev/chainguard/kubectl:latest-dev
-        image: cgr.dev/chainguard/kubectl@sha256:92d5ec51a4554c5695145404e1021beb0ca4d7dff2054cb37047b8fe53962dfd
+        image: cgr.dev/chainguard/kubectl@sha256:ba1da74430ce96346994ad3a2ef3390959b1aa545ad7fa207c80b0f369bd667d
         command: [sh, -c]
         args:
           - |
