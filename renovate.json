@@ -5,7 +5,7 @@
     "enabled": true
   },
   "pinDigests": true,
-  "description": "Opens update pull requests as soon as an image moves, so a pin never waits a day for the next window. The nightly scan runs at 06:41 UTC and fails a pin whose tag has moved past it.",
+  "description": "Opens update pull requests as soon as an image moves, so a pin never waits a day for the next window. The nightly sweep runs at 06:41 UTC and repins a pin whose tag has moved past it when Renovate has not.",
   "schedule": ["at any time"],
   "timezone": "Etc/UTC",
   "prConcurrentLimit": 3,
