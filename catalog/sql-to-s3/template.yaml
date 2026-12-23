@@ -44,7 +44,7 @@ spec:
         # PyPI at run time, at pinned versions. ./Dockerfile builds an image with them
         # included; once it is published, this item moves to it. Until then, keep the
         # pip pins here and in the Dockerfile the same.
-        image: python@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
+        image: python@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
         command: [sh, -c]
         # The quoted heredoc (<<'PY') passes the program to python with no shell
         # expansion, and every user value (query, bucket, key, credentials)

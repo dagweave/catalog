@@ -2,7 +2,7 @@
 # Until this image is published, template.yaml installs both at run time instead, so keep
 # the two pip pins here the same as the ones there.
 # Tag as well as digest: with a bare digest, Renovate's dockerfile manager tracks latest.
-FROM python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 LABEL org.opencontainers.image.source="https://github.com/dagweave/catalog"
 LABEL org.opencontainers.image.description="Postgres driver and S3 client for the sql-to-s3 catalog item"
