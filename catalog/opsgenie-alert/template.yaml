@@ -37,7 +37,7 @@ spec:
           maxDuration: 2m
       container:
         # cgr.dev/chainguard/python:latest-dev
-        image: cgr.dev/chainguard/python@sha256:4c61dd87ad071360d0e20300b582792acdf241620ca7ff2e94d9906ef783fb98
+        image: cgr.dev/chainguard/python@sha256:b56b8f9f1bf6b1c8431de5611ce639e936495230bc130d18ce3f41e8a2cc4f9d
         command: [sh, -c]
         args:
           - |
