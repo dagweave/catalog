@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - hadolint/hadolint@sha256:e4093683fae651e75680fc691340cc9c1b800f207c9f7a87e60d25658bd8ae57  # hadolint/hadolint:v2.18.0
+  - hadolint/hadolint@sha256:bc75d960fda2b159d4cb351f4c0858bc96b0084ec2620de1dd64a8311f2aa202  # hadolint/hadolint:v2.19.0
 
 changelog:
   - version: 1.0.1
