@@ -41,8 +41,8 @@ spec:
           factor: "2"
           maxDuration: 2m
       container:
-        # amazon/aws-cli:2.44.10
-        image: amazon/aws-cli@sha256:6666d51cf623c206e4539b35bcedffa80114c2440a0322bf268921e7565b8ec9
+        # amazon/aws-cli:2.44.11
+        image: amazon/aws-cli@sha256:6162148aefc9176c2c8612bd0f6380fbf2ca50b8fe8d0c787a3ff63be155e83a
         command: [sh, -c]
         args:
           - |
