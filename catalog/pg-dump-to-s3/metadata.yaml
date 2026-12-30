@@ -10,7 +10,7 @@ minDagweaveVersion: 0.0.0
 
 imageRefs:
   - cgr.dev/chainguard/postgres@sha256:1e368cd0742bedbca161e353ead7e597423e5f45a30e9689901b08bdf2d4aa95  # cgr.dev/chainguard/postgres:latest-dev
-  - amazon/aws-cli@sha256:3bf049eeb7a834034d466c5b3ccd7e7bd77a59ccbb6b47d1ddae058296bd01f1  # amazon/aws-cli:2.44.9
+  - amazon/aws-cli@sha256:6666d51cf623c206e4539b35bcedffa80114c2440a0322bf268921e7565b8ec9  # amazon/aws-cli:2.44.10
 
 changelog:
   - version: 1.0.1
