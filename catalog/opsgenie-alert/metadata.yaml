@@ -9,7 +9,7 @@ version: 1.0.1
 minDagweaveVersion: 0.0.0
 
 imageRefs:
-  - cgr.dev/chainguard/python@sha256:c6925a0e006d1af22d2aef250d0dc6720b0d58c183860c2f34ab67c5887e24fb  # cgr.dev/chainguard/python:latest-dev
+  - cgr.dev/chainguard/python@sha256:a39dc6173d8f219078896da3de7c3caa428688c378a97962e5b9d0b93e659431  # cgr.dev/chainguard/python:latest-dev
 
 changelog:
   - version: 1.0.1
