@@ -49,7 +49,7 @@ spec:
         containers:
           - name: dump
             # cgr.dev/chainguard/postgres:latest-dev
-            image: cgr.dev/chainguard/postgres@sha256:d46e897b3699117a151da7caaf254642dcb87a663e38a6df005510386c1e937d
+            image: cgr.dev/chainguard/postgres@sha256:79c2978eeeb81aec5907a69435fad3e664a15fac0d3d4f2fef0bc700ee7cfdee
             command: [sh, -c]
             args:
               - |
